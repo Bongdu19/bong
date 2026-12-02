@@ -9,9 +9,10 @@
 
   // ==================== Global State ====================
   const App = {
-    words: [],           // HSK 3.0 L1 + L2 (1,256)
+    words: [],           // HSK 3.0 L1 ~ L4 (3,181)
     wordMap: new Map(),  // id -> word
     dict: {},            // hanzi -> { py, ko, level, hanja }
+    shanghai: [],        // 10 scenarios (200 practical speaking sentences)
     conjunctions: [],    // 24 patterns
     grammar: [],         // 46 items
     confusable: [],      // 20 groups
@@ -28,9 +29,12 @@
     vocabQuery: '',
     vocabLimit: 100,
 
-    // Grammar tab state
-    grammarSub: 'conj',
+    // Grammar & Shanghai Speaking tab state
+    grammarSub: 'shanghai',
     grammarLevel: 'ALL',
+    shanghaiArea: 'all',
+    shanghaiCatId: 'all',
+    shanghaiMaskMode: false,
 
     // Hanzi tab state
     hanziSub: 'confusable',
@@ -42,10 +46,10 @@
 
     // Drive player state
     drive: {
-      source: 'hsk30_1',
+      source: 'shanghai',
       track: '0',
       items: [],
-      isPhrase: false,
+      isPhrase: true,
       index: 0,
       step: 0,
       isPlaying: false,
@@ -340,6 +344,7 @@
     if (sc === '1') return App.words.filter(w => w.level === 1);
     if (sc === '2') return App.words.filter(w => w.level === 2);
     if (sc === '3') return App.words.filter(w => w.level === 3);
+    if (sc === '4') return App.words.filter(w => w.level === 4);
     return App.words;
   }
 
@@ -423,6 +428,7 @@
     const l1 = App.words.filter(w => w.level === 1);
     const l2 = App.words.filter(w => w.level === 2);
     const l3 = App.words.filter(w => w.level === 3);
+    const l4 = App.words.filter(w => w.level === 4);
 
     const calcLvl = (list) => {
       const known = list.filter(w => isMastered(w.id)).length;
@@ -433,6 +439,7 @@
     const p1 = calcLvl(l1);
     const p2 = calcLvl(l2);
     const p3 = calcLvl(l3);
+    const p4 = calcLvl(l4);
 
     document.getElementById('progL1Text').textContent = `${p1.known} / ${p1.total} 익힘`;
     document.getElementById('progL1Known').style.width = `${(p1.known / (p1.total || 1)) * 100}%`;
@@ -446,7 +453,11 @@
     document.getElementById('progL3Known').style.width = `${(p3.known / (p3.total || 1)) * 100}%`;
     document.getElementById('progL3Learn').style.width = `${(p3.learn / (p3.total || 1)) * 100}%`;
 
-    const allKnown = p1.known + p2.known + p3.known;
+    document.getElementById('progL4Text').textContent = `${p4.known} / ${p4.total} 익힘`;
+    document.getElementById('progL4Known').style.width = `${(p4.known / (p4.total || 1)) * 100}%`;
+    document.getElementById('progL4Learn').style.width = `${(p4.learn / (p4.total || 1)) * 100}%`;
+
+    const allKnown = p1.known + p2.known + p3.known + p4.known;
     const allPct = Math.round((allKnown / (App.words.length || 1)) * 100);
     document.getElementById('totalProgressPct').textContent = `${allPct}% (${allKnown}/${App.words.length})`;
 
@@ -1097,6 +1108,7 @@
       if (App.vocabFilter === '1' && w.level !== 1) return false;
       if (App.vocabFilter === '2' && w.level !== 2) return false;
       if (App.vocabFilter === '3' && w.level !== 3) return false;
+      if (App.vocabFilter === '4' && w.level !== 4) return false;
       if (App.vocabFilter === 'weak' && !p.weak) return false;
       if (App.vocabFilter === 'today' && !App.state.today.solvedIds.includes(w.id)) return false;
       if (App.vocabFilter === 'known' && !isMastered(w.id)) return false;
@@ -1222,9 +1234,10 @@
   }
 
   // ==================== TAB 3: 🚗 DRIVE MODE (CAR HANDS-FREE PLAYER) ====================
-  function launchCustomDrive(words, label) {
-    App.drive.customItems = words;
+  function launchCustomDrive(items, label, isPhrase = false) {
+    App.drive.customItems = items;
     App.drive.customLabel = label;
+    App.drive.customIsPhrase = isPhrase;
     App.drive.source = 'custom';
     switchTab('drive');
     buildDriveTracks();
@@ -1246,8 +1259,25 @@
       return;
     }
 
-    if (src === 'hsk30_1' || src === 'hsk30_2' || src === 'hsk30_3') {
-      const lvl = src === 'hsk30_1' ? 1 : (src === 'hsk30_2' ? 2 : 3);
+    if (src === 'shanghai') {
+      const totalAll = App.shanghai.reduce((acc, c) => acc + c.sentences.length, 0);
+      const totalOffice = App.shanghai.filter(c => c.area === '사무실').reduce((acc, c) => acc + c.sentences.length, 0);
+      const totalLife = App.shanghai.filter(c => c.area === '일상').reduce((acc, c) => acc + c.sentences.length, 0);
+      let html = `
+        <option value="all">🏙️ 상하이 실전 전체 (${totalAll}문장)</option>
+        <option value="office">🏢 사무실 · 업무 전체 (${totalOffice}문장)</option>
+        <option value="life">🍜 상하이 일상 전체 (${totalLife}문장)</option>
+      `;
+      App.shanghai.forEach((c, idx) => {
+        html += `<option value="${idx}">${c.icon || ''} ${escHtml(c.category)} (${c.sentences.length}문장)</option>`;
+      });
+      sel.innerHTML = html;
+      sel.value = '0';
+      return;
+    }
+
+    if (src === 'hsk30_1' || src === 'hsk30_2' || src === 'hsk30_3' || src === 'hsk30_4') {
+      const lvl = Number(src.replace('hsk30_', ''));
       const list = App.words.filter(w => w.level === lvl);
       const chunk = 50;
       const numChunks = Math.ceil(list.length / chunk);
@@ -1285,12 +1315,23 @@
     stopDriveAudio();
     App.drive.track = trackVal;
     const src = App.drive.source;
-    App.drive.isPhrase = (src === 'phrase_2' || src === 'phrase_3');
+    App.drive.isPhrase = (src === 'shanghai' || src === 'phrase_2' || src === 'phrase_3' || (src === 'custom' && !!App.drive.customIsPhrase));
 
     if (src === 'custom' && App.drive.customItems) {
       App.drive.items = App.drive.customItems;
-    } else if (src === 'hsk30_1' || src === 'hsk30_2' || src === 'hsk30_3') {
-      const lvl = src === 'hsk30_1' ? 1 : (src === 'hsk30_2' ? 2 : 3);
+    } else if (src === 'shanghai') {
+      if (trackVal === 'all') {
+        App.drive.items = App.shanghai.flatMap(c => c.sentences);
+      } else if (trackVal === 'office') {
+        App.drive.items = App.shanghai.filter(c => c.area === '사무실').flatMap(c => c.sentences);
+      } else if (trackVal === 'life') {
+        App.drive.items = App.shanghai.filter(c => c.area === '일상').flatMap(c => c.sentences);
+      } else {
+        const cat = App.shanghai[Number(trackVal) || 0];
+        App.drive.items = cat ? cat.sentences : [];
+      }
+    } else if (src === 'hsk30_1' || src === 'hsk30_2' || src === 'hsk30_3' || src === 'hsk30_4') {
+      const lvl = Number(src.replace('hsk30_', ''));
       const all = App.words.filter(w => w.level === lvl);
       if (trackVal === 'all') {
         App.drive.items = all;
@@ -1350,9 +1391,16 @@
     } else if (d.isPhrase) {
       hzEl.className = 'drive-hanzi phrase-size';
       hzEl.textContent = item.hanzi;
-      pyEl.textContent = item.pinyin || '';
+      pyEl.textContent = `${item.pinyin || ''}${item.koPron ? ` [${item.koPron}]` : ''}`;
       koEl.textContent = item.korean || '';
-      exBox.style.display = 'none';
+      if (item.grammarTag || item.tip) {
+        exBox.style.display = 'block';
+        document.getElementById('driveExZh').textContent = item.grammarTag ? `핵심 패턴: ${item.grammarTag}` : '';
+        document.getElementById('driveExPy').textContent = '';
+        document.getElementById('driveExKo').textContent = item.tip || '';
+      } else {
+        exBox.style.display = 'none';
+      }
     } else {
       hzEl.className = 'drive-hanzi';
       hzEl.textContent = item.hanzi;
@@ -1606,14 +1654,260 @@
     document.querySelectorAll('#segGrammarSub .seg-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.sub === App.grammarSub);
     });
+    document.getElementById('subShanghaiView').style.display = App.grammarSub === 'shanghai' ? 'block' : 'none';
     document.getElementById('subConjView').style.display = App.grammarSub === 'conj' ? 'block' : 'none';
     document.getElementById('subGrammarView').style.display = App.grammarSub === 'grammar' ? 'block' : 'none';
 
-    if (App.grammarSub === 'conj') {
+    if (App.grammarSub === 'shanghai') {
+      renderShanghaiTab();
+    } else if (App.grammarSub === 'conj') {
       renderConjunctions();
     } else {
       renderGrammarList();
     }
+  }
+
+  function getFilteredShanghaiCats() {
+    if (App.shanghaiArea === 'all') return App.shanghai;
+    return App.shanghai.filter(c => c.area === App.shanghaiArea);
+  }
+
+  function getActiveShanghaiSentences() {
+    const cats = getFilteredShanghaiCats();
+    if (App.shanghaiCatId === 'all') {
+      return cats.flatMap(c => c.sentences.map(s => ({ ...s, catTitle: c.category, icon: c.icon, area: c.area })));
+    }
+    const found = cats.find(c => c.id === App.shanghaiCatId) || cats[0];
+    return found ? found.sentences.map(s => ({ ...s, catTitle: found.category, icon: found.icon, area: found.area })) : [];
+  }
+
+  function renderShanghaiTab() {
+    document.querySelectorAll('#shanghaiAreaChips .chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.area === App.shanghaiArea);
+    });
+
+    const cats = getFilteredShanghaiCats();
+    const sel = document.getElementById('shanghaiCatSelect');
+    const prevVal = App.shanghaiCatId;
+    const totalCount = cats.reduce((a, c) => a + c.sentences.length, 0);
+    sel.innerHTML = `<option value="all">현재 영역 전체 (${totalCount}문장)</option>` +
+      cats.map(c => `<option value="${c.id}">${c.icon || ''} ${escHtml(c.category)} (${c.sentences.length}문장)</option>`).join('');
+    if (prevVal === 'all' || cats.some(c => c.id === prevVal)) {
+      sel.value = prevVal;
+    } else {
+      App.shanghaiCatId = cats[0] ? cats[0].id : 'all';
+      sel.value = App.shanghaiCatId;
+    }
+
+    const maskBtn = document.getElementById('btnToggleSpeakMask');
+    maskBtn.textContent = App.shanghaiMaskMode ? '켜짐 (가림)' : '꺼짐';
+    maskBtn.className = App.shanghaiMaskMode ? 'mini-btn jade' : 'mini-btn';
+
+    const list = getActiveShanghaiSentences();
+    const box = document.getElementById('shanghaiList');
+    if (list.length === 0) {
+      box.innerHTML = `<div class="empty-state">표시할 회화 문장이 없습니다.</div>`;
+      return;
+    }
+
+    box.innerHTML = list.map((s, idx) => `
+      <div class="shanghai-card" data-sidx="${idx}">
+        <div class="shanghai-card-top">
+          <span class="grammar-tag">${escHtml(s.grammarTag || 'HSK 1~3 회화')}</span>
+          <div style="display:flex; gap:5px;">
+            <button class="mini-btn jade btn-sh-spk" data-zh="${escHtml(s.hanzi)}" data-rate="0.82" type="button">🔊 듣기</button>
+            <button class="mini-btn btn-sh-spk" data-zh="${escHtml(s.hanzi)}" data-rate="0.58" type="button">🐢 천천히</button>
+          </div>
+        </div>
+        <div class="shanghai-ko-prompt">${escHtml(s.korean)}</div>
+        <div class="shanghai-answer-box ex-card ${App.shanghaiMaskMode ? 'masked' : ''}" style="margin-top:0;">
+          ${App.shanghaiMaskMode ? `
+            <div class="sh-mask-placeholder" style="font-size:13.5px; font-weight:800; color:var(--jade);">🗣️ 입으로 먼저 말해보고 터치해서 확인</div>
+            <div class="sh-mask-content" style="display:none; text-align:left;">
+              <div class="ex-zh-line" data-sentence="${escHtml(s.hanzi)}">${buildClickableSentenceHtml(s.hanzi)}</div>
+              <div class="ex-pinyin">${escHtml(s.pinyin)}</div>
+              ${s.koPron ? `<div class="shanghai-kopron">[${escHtml(s.koPron)}]</div>` : ''}
+            </div>
+          ` : `
+            <div class="ex-zh-line" data-sentence="${escHtml(s.hanzi)}">${buildClickableSentenceHtml(s.hanzi)}</div>
+            <div class="ex-pinyin">${escHtml(s.pinyin)}</div>
+            ${s.koPron ? `<div class="shanghai-kopron">[${escHtml(s.koPron)}]</div>` : ''}
+          `}
+        </div>
+        ${s.tip ? `
+          <div class="tip-callout">
+            <div class="tip-callout-title">🏙️ 상하이 실전 팁</div>
+            <div class="tip-callout-body">${escHtml(s.tip)}</div>
+          </div>
+        ` : ''}
+      </div>
+    `).join('');
+
+    bindExampleTray(box);
+    box.querySelectorAll('.btn-sh-spk').forEach(b => {
+      b.onclick = (e) => {
+        e.stopPropagation();
+        speakText(b.dataset.zh, 'zh-CN', parseFloat(b.dataset.rate) || 0.82);
+      };
+    });
+    box.querySelectorAll('.shanghai-answer-box.masked').forEach(ab => {
+      ab.onclick = (e) => {
+        if (e.target.closest('.ex-char')) return;
+        const ph = ab.querySelector('.sh-mask-placeholder');
+        const ct = ab.querySelector('.sh-mask-content');
+        if (ph && ct && ct.style.display === 'none') {
+          ph.style.display = 'none';
+          ct.style.display = 'block';
+          ab.classList.remove('masked');
+          const line = ct.querySelector('.ex-zh-line');
+          if (line) speakText(line.getAttribute('data-sentence'), 'zh-CN', 0.82);
+        }
+      };
+    });
+  }
+
+  function startShanghaiSpeakingSet(sentences, title = '상하이 실전 말하기 연습') {
+    const picked = shuffle(sentences).slice(0, 8);
+    if (picked.length === 0) return;
+
+    App.session = {
+      mode: 'shanghaiSpeak',
+      title,
+      queue: [...picked],
+      index: 0,
+      masteredCount: 0,
+      revealed: false
+    };
+
+    openOverlay();
+    renderShanghaiSpeakStep();
+  }
+
+  function renderShanghaiSpeakStep() {
+    const s = App.session;
+    const root = document.getElementById('studyOverlayInner');
+    if (!s) return;
+
+    if (s.index >= s.queue.length) {
+      root.innerHTML = `
+        <div class="study-topbar">
+          <button class="icon-btn" id="btnOverlayClose">✕</button>
+          <div class="study-prog-wrap"><div class="study-prog-fill" style="width:100%"></div></div>
+          <span class="study-step-text">완료</span>
+        </div>
+        <div class="panel complete-hero">
+          <div class="complete-hao">好!</div>
+          <h2 style="margin:0 0 6px;">상하이 말하기 연습 완료</h2>
+          <div style="font-size:14px; font-weight:700; color:var(--text-sub);">총 <b>${s.masteredCount}문장</b>을 입으로 연습했어요!</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:auto;">
+          <button class="btn-primary" id="btnShSpeakAgain">🗣️ 8문장 더 말하기 연습</button>
+          <button class="btn-secondary" id="btnShSpeakDrive">🚗 방금 문장 드라이브 연속 듣기</button>
+          <button class="btn-secondary" id="btnShSpeakClose">닫기</button>
+        </div>
+      `;
+      document.getElementById('btnOverlayClose').onclick = closeOverlay;
+      document.getElementById('btnShSpeakClose').onclick = closeOverlay;
+      document.getElementById('btnShSpeakAgain').onclick = () => startShanghaiSpeakingSet(getActiveShanghaiSentences(), s.title);
+      document.getElementById('btnShSpeakDrive').onclick = () => {
+        const unique = [];
+        const seen = new Set();
+        s.queue.forEach(item => { if (!seen.has(item.id)) { seen.add(item.id); unique.push(item); } });
+        closeOverlay();
+        launchCustomDrive(unique, `방금 연습한 상하이 회화 (${unique.length}문장)`, true);
+      };
+      return;
+    }
+
+    const item = s.queue[s.index];
+    const pct = Math.round((s.index / Math.max(1, s.queue.length)) * 100);
+
+    root.innerHTML = `
+      <div class="study-topbar">
+        <button class="icon-btn" id="btnOverlayClose">✕</button>
+        <div class="study-prog-wrap"><div class="study-prog-fill" style="width:${pct}%"></div></div>
+        <span class="study-step-text">${s.index + 1} / ${s.queue.length}</span>
+      </div>
+
+      <div class="study-card">
+        <div class="study-card-meta">
+          <span class="seal-badge">${escHtml(item.area || '상하이')}</span>
+          <span class="mode-pill">${escHtml(item.grammarTag || 'HSK 1~3 패턴')}</span>
+        </div>
+
+        <div style="font-size:21px; font-weight:900; color:var(--text); line-height:1.45; margin:12px 0 16px;">
+          "${escHtml(item.korean)}"
+        </div>
+
+        <div class="reveal-box ex-card ${s.revealed ? 'revealed' : ''}" id="shRevealBox" style="margin-top:0;">
+          ${s.revealed ? `
+            <div class="ex-zh-line" data-sentence="${escHtml(item.hanzi)}" style="font-size:24px; text-align:center;">${buildClickableSentenceHtml(item.hanzi)}</div>
+            <div style="font-size:15px; font-weight:800; color:var(--jade); margin-top:6px; text-align:center;">${escHtml(item.pinyin)}</div>
+            ${item.koPron ? `<div style="font-size:13.5px; font-weight:700; color:var(--text-muted); margin-top:3px; text-align:center;">[${escHtml(item.koPron)}]</div>` : ''}
+            <div style="display:flex; justify-content:center; gap:8px; margin-top:10px;">
+              <button class="mini-btn jade" id="btnShCardSpk" type="button">🔊 원어민 속도</button>
+              <button class="mini-btn" id="btnShCardSlow" type="button">🐢 천천히 듣기</button>
+            </div>
+          ` : `
+            <div class="reveal-placeholder" style="padding:10px 0;">🗣️ 중국어로 먼저 말해보고 눌러서 정답 · 발음 확인</div>
+          `}
+        </div>
+
+        ${s.revealed && item.tip ? `
+          <div class="tip-callout">
+            <div class="tip-callout-title">🏙️ 상하이 현지 실전 팁</div>
+            <div class="tip-callout-body">${escHtml(item.tip)}</div>
+          </div>
+        ` : ''}
+      </div>
+
+      <div class="study-actions">
+        <button class="btn-unknown" id="btnShRetry">
+          <span>다시 연습</span>
+          <span class="btn-sub-caption">잠시 후 한 번 더</span>
+        </button>
+        <button class="btn-known" id="btnShPass">
+          <span>입에 붙었어요 ✓</span>
+          <span class="btn-sub-caption">다음 문장으로</span>
+        </button>
+      </div>
+    `;
+
+    bindExampleTray(root);
+    document.getElementById('btnOverlayClose').onclick = closeOverlay;
+
+    const rBox = document.getElementById('shRevealBox');
+    rBox.onclick = (e) => {
+      if (e.target.closest('.ex-char') || e.target.closest('button')) return;
+      if (!s.revealed) {
+        s.revealed = true;
+        vibrate(15);
+        speakText(item.hanzi, 'zh-CN', 0.8);
+        renderShanghaiSpeakStep();
+      }
+    };
+
+    const spkBtn = document.getElementById('btnShCardSpk');
+    if (spkBtn) spkBtn.onclick = () => speakText(item.hanzi, 'zh-CN', 0.82);
+    const slowBtn = document.getElementById('btnShCardSlow');
+    if (slowBtn) slowBtn.onclick = () => speakText(item.hanzi, 'zh-CN', 0.58);
+
+    document.getElementById('btnShRetry').onclick = () => {
+      vibrate(25);
+      const insertAt = Math.min(s.queue.length, s.index + 3);
+      s.queue.splice(insertAt, 0, item);
+      s.index++;
+      s.revealed = false;
+      renderShanghaiSpeakStep();
+    };
+
+    document.getElementById('btnShPass').onclick = () => {
+      vibrate(15);
+      s.masteredCount++;
+      s.index++;
+      s.revealed = false;
+      renderShanghaiSpeakStep();
+    };
   }
 
   function renderConjunctions() {
@@ -2001,6 +2295,18 @@
     // Home actions
     document.getElementById('btnStartSet').onclick = () => startStudySet();
     document.getElementById('btnOpenMatch').onclick = openPairMatch;
+    document.getElementById('btnHomeShanghaiSpeak').onclick = () => {
+      App.grammarSub = 'shanghai';
+      App.shanghaiMaskMode = true;
+      switchTab('grammar');
+    };
+    document.getElementById('btnHomeShanghaiDrive').onclick = () => {
+      App.drive.source = 'shanghai';
+      switchTab('drive');
+      buildDriveTracks();
+      loadDriveTrack('all');
+      toggleDrivePlay();
+    };
     document.getElementById('tileToday').onclick = () => {
       App.vocabFilter = 'today';
       App.vocabQuery = '';
@@ -2086,10 +2392,37 @@
       document.getElementById('driveGapVal').textContent = e.target.value;
     };
 
-    // Grammar & Conjunctions
+    // Grammar, Shanghai Speaking & Conjunctions
     document.querySelectorAll('#segGrammarSub .seg-btn').forEach(b => {
       b.onclick = () => { App.grammarSub = b.dataset.sub; renderGrammarTab(); };
     });
+    document.querySelectorAll('#shanghaiAreaChips .chip').forEach(c => {
+      c.onclick = () => {
+        App.shanghaiArea = c.dataset.area;
+        App.shanghaiCatId = 'all';
+        renderShanghaiTab();
+      };
+    });
+    document.getElementById('shanghaiCatSelect').onchange = (e) => {
+      App.shanghaiCatId = e.target.value;
+      renderShanghaiTab();
+    };
+    document.getElementById('btnToggleSpeakMask').onclick = () => {
+      App.shanghaiMaskMode = !App.shanghaiMaskMode;
+      renderShanghaiTab();
+    };
+    document.getElementById('btnShanghaiSpeakQuiz').onclick = () => {
+      const list = getActiveShanghaiSentences();
+      startShanghaiSpeakingSet(list, '상하이 실전 말하기 연습');
+    };
+    document.getElementById('btnShanghaiDriveCat').onclick = () => {
+      const list = getActiveShanghaiSentences();
+      if (list.length > 0) {
+        const sel = document.getElementById('shanghaiCatSelect');
+        const label = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '상하이 실전 회화';
+        launchCustomDrive(list, label, true);
+      }
+    };
     document.getElementById('btnStudyConjSet').onclick = () => {
       const pool = shuffle(App.conjunctions.map(conjToWordObj)).slice(0, 6);
       startStudySet(pool, '접속사 패턴 집중 세트');
@@ -2125,10 +2458,12 @@
     bindEvents();
 
     try {
-      const [l1, l2, l3, conj, grammar, cf, rad, p2, p3, legacy3] = await Promise.all([
+      const [l1, l2, l3, l4, shanghai, conj, grammar, cf, rad, p2, p3, legacy3] = await Promise.all([
         fetchJsonData('hsk30_1.json'),
         fetchJsonData('hsk30_2.json'),
         fetchJsonData('hsk30_3.json'),
+        fetchJsonData('hsk30_4.json'),
+        fetchJsonData('shanghai_life.json'),
         fetchJsonData('conjunctions.json'),
         fetchJsonData('grammar.json'),
         fetchJsonData('confusable_hanzi.json'),
@@ -2138,7 +2473,7 @@
         fetchJsonData('hsk3.json').catch(() => [])
       ]);
 
-      App.words = [...l1, ...l2, ...l3];
+      App.words = [...l1, ...l2, ...l3, ...l4];
       App.words.forEach(w => {
         App.wordMap.set(w.id, w);
         registerDict(w.hanzi, w.pinyin, w.ko, `${w.level}级`, w.hanja);
@@ -2154,6 +2489,7 @@
         registerDict(r.hanzi, r.pinyin, ko, '부수', r.hanja);
       });
 
+      App.shanghai = shanghai || [];
       App.conjunctions = conj || [];
       App.grammar = grammar || [];
       App.confusable = cf || [];
