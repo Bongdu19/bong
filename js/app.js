@@ -1,0 +1,2175 @@
+/**
+ * BONG HSK 3.0 — Active Recall Flashcards, SRS, Confusable Hanzi, Grammar & Car Drive Audio Engine
+ */
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'bong_hsk30_state_v1';
+  const SRS_DAYS = [0, 1, 3, 7, 14, 30];
+
+  // ==================== Global State ====================
+  const App = {
+    words: [],           // HSK 3.0 L1 + L2 (1,256)
+    wordMap: new Map(),  // id -> word
+    dict: {},            // hanzi -> { py, ko, level, hanja }
+    conjunctions: [],    // 24 patterns
+    grammar: [],         // 46 items
+    confusable: [],      // 20 groups
+    radicals: [],        // 101 items
+    phrases2: [],        // 25 categories (537)
+    phrases3: [],        // 50 categories (462)
+
+    state: null,         // persisted user state
+    activeTab: 'home',
+
+    // Vocab tab state
+    vocabFilter: 'all',
+    vocabPos: 'all',
+    vocabQuery: '',
+    vocabLimit: 100,
+
+    // Grammar tab state
+    grammarSub: 'conj',
+    grammarLevel: 'ALL',
+
+    // Hanzi tab state
+    hanziSub: 'confusable',
+    cfQuery: '',
+    radicalTrack: 'all',
+
+    // Study overlay state
+    session: null,
+
+    // Drive player state
+    drive: {
+      source: 'hsk30_1',
+      track: '0',
+      items: [],
+      isPhrase: false,
+      index: 0,
+      step: 0,
+      isPlaying: false,
+      isPaused: false,
+      timer: null,
+      wakeLock: null,
+      customItems: null,
+      customLabel: ''
+    }
+  };
+
+  // ==================== Date & Persistence Helpers ====================
+  function getTodayStr(offsetDays = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function loadState() {
+    const today = getTodayStr();
+    const defaults = {
+      theme: 'auto',
+      dailyNew: 10,
+      scope: 'all',
+      vibrate: 'on',
+      streak: { count: 0, lastDate: '' },
+      today: { date: today, solvedIds: [], newIds: [] },
+      progress: {} // id -> { status: 'learning'|'known', stage: 0..5, weak: bool, nextReview: 'YYYY-MM-DD' }
+    };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaults;
+      const parsed = JSON.parse(raw);
+      const merged = {
+        ...defaults,
+        ...parsed,
+        streak: { ...defaults.streak, ...(parsed.streak || {}) },
+        today: { ...defaults.today, ...(parsed.today || {}) },
+        progress: parsed.progress || {}
+      };
+      if (merged.today.date !== today) {
+        merged.today = { date: today, solvedIds: [], newIds: [] };
+      }
+      return merged;
+    } catch {
+      return defaults;
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(App.state));
+    } catch (e) {
+      console.warn('localStorage save failed:', e);
+    }
+  }
+
+  function recordActivity(wordId, isNew = false) {
+    const today = getTodayStr();
+    if (App.state.today.date !== today) {
+      App.state.today = { date: today, solvedIds: [], newIds: [] };
+    }
+    if (wordId && !App.state.today.solvedIds.includes(wordId)) {
+      App.state.today.solvedIds.push(wordId);
+    }
+    if (isNew && wordId && !App.state.today.newIds.includes(wordId)) {
+      App.state.today.newIds.push(wordId);
+    }
+
+    // Update streak
+    const st = App.state.streak;
+    if (st.lastDate !== today) {
+      const yesterday = getTodayStr(-1);
+      st.count = (st.lastDate === yesterday) ? st.count + 1 : 1;
+      st.lastDate = today;
+    }
+    saveState();
+  }
+
+  function vibrate(pattern) {
+    if (App.state && App.state.vibrate === 'on' && navigator.vibrate) {
+      try { navigator.vibrate(pattern); } catch {}
+    }
+  }
+
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function shuffle(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  // ==================== Speech Synthesis ====================
+  function speakText(text, lang = 'zh-CN', rate = 0.85, onEnd = null) {
+    if (!window.speechSynthesis || !text) {
+      if (onEnd) onEnd();
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const ut = new SpeechSynthesisUtterance(text);
+    ut.lang = lang;
+    ut.rate = rate;
+    if (onEnd) {
+      ut.onend = onEnd;
+      ut.onerror = onEnd;
+    }
+    window.speechSynthesis.speak(ut);
+  }
+
+  function speakPair(zh, ko) {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const u1 = new SpeechSynthesisUtterance(zh);
+    u1.lang = 'zh-CN';
+    u1.rate = 0.82;
+    const u2 = new SpeechSynthesisUtterance(ko);
+    u2.lang = 'ko-KR';
+    u2.rate = 1.0;
+    window.speechSynthesis.speak(u1);
+    window.speechSynthesis.speak(u2);
+  }
+
+  // ==================== Theme ====================
+  function applyTheme() {
+    const mode = App.state.theme;
+    const isDark = mode === 'dark' || (mode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    const btn = document.getElementById('btnThemeToggle');
+    if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+  }
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme');
+    App.state.theme = current === 'dark' ? 'light' : 'dark';
+    saveState();
+    applyTheme();
+  }
+
+  // ==================== Dictionary & Inline Example Tray ====================
+  function registerDict(hanzi, py, ko, level, hanja = '') {
+    if (!hanzi) return;
+    const k = hanzi.trim();
+    if (!k) return;
+    if (!App.dict[k]) {
+      App.dict[k] = { py: py || '', ko: ko || '', level: level || '', hanja: hanja || '' };
+    }
+  }
+
+  function buildClickableSentenceHtml(sentence, highlightWord = '') {
+    if (!sentence) return '';
+    const cleanHL = (highlightWord || '').replace(/…|\.\.\./g, '').trim();
+    const hlRanges = [];
+    if (cleanHL && /^[\u4e00-\u9fa5]+$/.test(cleanHL)) {
+      let idx = sentence.indexOf(cleanHL);
+      while (idx !== -1) {
+        hlRanges.push([idx, idx + cleanHL.length]);
+        idx = sentence.indexOf(cleanHL, idx + cleanHL.length);
+      }
+    }
+
+    const isInHL = (pos) => hlRanges.some(([s, e]) => pos >= s && pos < e);
+    let html = '';
+    for (let i = 0; i < sentence.length; i++) {
+      const ch = sentence[i];
+      if (/[\u4e00-\u9fa5]/.test(ch)) {
+        const cls = isInHL(i) ? 'ex-char hl' : 'ex-char';
+        html += `<span class="${cls}" data-idx="${i}">${ch}</span>`;
+      } else {
+        html += escHtml(ch);
+      }
+    }
+    return html;
+  }
+
+  function lookupAt(sentence, idx) {
+    let best = '';
+    for (let s = Math.max(0, idx - 3); s <= idx; s++) {
+      for (let e = idx + 1; e <= Math.min(sentence.length, idx + 4); e++) {
+        const sub = sentence.substring(s, e);
+        if (App.dict[sub] && sub.length > best.length) {
+          best = sub;
+        }
+      }
+    }
+    if (!best) best = sentence.charAt(idx);
+    return { word: best, info: App.dict[best] || null };
+  }
+
+  function bindExampleTray(containerEl) {
+    containerEl.querySelectorAll('.ex-zh-line').forEach(lineEl => {
+      const sentence = lineEl.getAttribute('data-sentence') || '';
+      lineEl.addEventListener('click', (e) => {
+        const span = e.target.closest('.ex-char');
+        if (!span) return;
+        e.stopPropagation();
+        const idx = parseInt(span.getAttribute('data-idx'), 10);
+        const { word, info } = lookupAt(sentence, idx);
+        const exCard = lineEl.closest('.ex-card');
+        if (!exCard) return;
+
+        let tray = exCard.querySelector('.inline-dict-tray');
+        if (!tray) {
+          tray = document.createElement('div');
+          tray.className = 'inline-dict-tray';
+          exCard.appendChild(tray);
+        }
+
+        if (info) {
+          tray.innerHTML = `
+            <div class="inline-dict-left">
+              <div class="inline-dict-top">
+                ${info.level ? `<span class="seal-badge">${escHtml(info.level)}</span>` : ''}
+                <span class="inline-dict-zh">${escHtml(word)}</span>
+                <span class="inline-dict-py">${escHtml(info.py)}</span>
+              </div>
+              <div class="inline-dict-ko">${escHtml(info.ko)}</div>
+            </div>
+            <button class="mini-btn jade" type="button">🔊</button>
+          `;
+          tray.querySelector('button').onclick = (ev) => {
+            ev.stopPropagation();
+            speakText(word, 'zh-CN', 0.8);
+          };
+          speakText(word, 'zh-CN', 0.8);
+        } else {
+          tray.innerHTML = `
+            <div class="inline-dict-left">
+              <div class="inline-dict-top">
+                <span class="inline-dict-zh">${escHtml(word)}</span>
+              </div>
+              <div class="inline-dict-ko">등록된 단어장 외 한자입니다</div>
+            </div>
+            <button class="mini-btn" type="button">🔊</button>
+          `;
+          tray.querySelector('button').onclick = (ev) => {
+            ev.stopPropagation();
+            speakText(word, 'zh-CN', 0.8);
+          };
+        }
+      });
+    });
+  }
+
+  function renderExampleCardHtml(exZh, exPinyin, exMeaning, highlightWord = '', blurKo = false) {
+    if (!exZh) return '';
+    return `
+      <div class="ex-card">
+        <div class="ex-head">
+          <span class="ex-label">예문 · 단어 터치 시 뜻 보기</span>
+          <button class="mini-btn jade btn-ex-speak" type="button" data-zh="${escHtml(exZh)}">🔊 예문 듣기</button>
+        </div>
+        <div class="ex-zh-line" data-sentence="${escHtml(exZh)}">${buildClickableSentenceHtml(exZh, highlightWord)}</div>
+        ${exPinyin ? `<div class="ex-pinyin">${escHtml(exPinyin)}</div>` : ''}
+        ${exMeaning ? `<div class="ex-ko ${blurKo ? 'blurred' : ''}" data-blur="${blurKo ? '1' : '0'}">${escHtml(exMeaning)}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function wireExampleCardInteractions(root) {
+    bindExampleTray(root);
+    root.querySelectorAll('.btn-ex-speak').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        speakText(btn.getAttribute('data-zh'), 'zh-CN', 0.82);
+      });
+    });
+    root.querySelectorAll('.ex-ko.blurred').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        el.classList.remove('blurred');
+      });
+    });
+  }
+
+  // ==================== SRS & Scope Calculations ====================
+  function getScopedWords() {
+    const sc = App.state.scope;
+    if (sc === '1') return App.words.filter(w => w.level === 1);
+    if (sc === '2') return App.words.filter(w => w.level === 2);
+    return App.words;
+  }
+
+  function getProgress(wordId) {
+    return App.state.progress[wordId] || { status: 'new', stage: 0, weak: false, nextReview: '' };
+  }
+
+  function isMastered(wordId) {
+    const p = getProgress(wordId);
+    return p.status === 'known' || p.stage >= 5;
+  }
+
+  function isLearning(wordId) {
+    const p = getProgress(wordId);
+    return p.status === 'learning' && p.stage < 5;
+  }
+
+  function getDueQueue() {
+    const today = getTodayStr();
+    const scoped = getScopedWords();
+    const dueReviews = [];
+    const newPool = [];
+
+    for (const w of scoped) {
+      const p = getProgress(w.id);
+      if (p.status === 'learning' && p.stage < 5) {
+        if (!p.nextReview || p.nextReview <= today) {
+          dueReviews.push(w);
+        }
+      } else if (p.status === 'new') {
+        newPool.push(w);
+      }
+    }
+
+    // Prioritize weak words first in reviews
+    dueReviews.sort((a, b) => (getProgress(b.id).weak ? 1 : 0) - (getProgress(a.id).weak ? 1 : 0));
+
+    const remainingNewQuota = Math.max(0, App.state.dailyNew - App.state.today.newIds.length);
+    const dueNew = newPool.slice(0, remainingNewQuota);
+
+    return { dueReviews, dueNew, newPool };
+  }
+
+  // ==================== Tab Switching ====================
+  function switchTab(tabName) {
+    App.activeTab = tabName;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+    const target = document.getElementById(`tab-${tabName}`);
+    if (target) target.classList.add('active');
+
+    document.querySelectorAll('#bottomNav .nav-item').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+    });
+
+    if (tabName === 'home') renderHome();
+    if (tabName === 'vocab') renderVocab();
+    if (tabName === 'drive') renderDriveUI();
+    if (tabName === 'grammar') renderGrammarTab();
+    if (tabName === 'hanzi') renderHanziTab();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  // ==================== TAB 1: HOME ====================
+  function renderHome() {
+    const { dueReviews, dueNew } = getDueQueue();
+    const totalDue = dueReviews.length + dueNew.length;
+
+    document.getElementById('heroDueCount').textContent = totalDue;
+    document.getElementById('heroDueSub').textContent =
+      totalDue > 0
+        ? `복습 ${dueReviews.length} · 새 단어 ${dueNew.length}`
+        : `오늘 목표 완료! 추가 세트로 계속 학습할 수 있어요`;
+
+    document.getElementById('statStreak').textContent = App.state.streak.count;
+    document.getElementById('statToday').textContent = App.state.today.solvedIds.length;
+
+    const weakCount = App.words.filter(w => getProgress(w.id).weak).length;
+    document.getElementById('statWeak').textContent = weakCount;
+
+    // Level Progress Bars
+    const l1 = App.words.filter(w => w.level === 1);
+    const l2 = App.words.filter(w => w.level === 2);
+
+    const calcLvl = (list) => {
+      const known = list.filter(w => isMastered(w.id)).length;
+      const learn = list.filter(w => isLearning(w.id)).length;
+      return { total: list.length, known, learn };
+    };
+
+    const p1 = calcLvl(l1);
+    const p2 = calcLvl(l2);
+
+    document.getElementById('progL1Text').textContent = `${p1.known} / ${p1.total} 익힘`;
+    document.getElementById('progL1Known').style.width = `${(p1.known / (p1.total || 1)) * 100}%`;
+    document.getElementById('progL1Learn').style.width = `${(p1.learn / (p1.total || 1)) * 100}%`;
+
+    document.getElementById('progL2Text').textContent = `${p2.known} / ${p2.total} 익힘`;
+    document.getElementById('progL2Known').style.width = `${(p2.known / (p2.total || 1)) * 100}%`;
+    document.getElementById('progL2Learn').style.width = `${(p2.learn / (p2.total || 1)) * 100}%`;
+
+    const allKnown = p1.known + p2.known;
+    const allPct = Math.round((allKnown / (App.words.length || 1)) * 100);
+    document.getElementById('totalProgressPct').textContent = `${allPct}% (${allKnown}/${App.words.length})`;
+
+    // Sync inline segmented settings
+    document.querySelectorAll('#segDailyNew .seg-btn').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.val) === App.state.dailyNew);
+    });
+    document.querySelectorAll('#segScope .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.val === App.state.scope);
+    });
+    document.querySelectorAll('#segVibrate .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.val === App.state.vibrate);
+    });
+  }
+
+  // ==================== ACTIVE-RECALL MICRO-SET ENGINE ====================
+  function openOverlay() {
+    stopDriveAudio();
+    document.getElementById('studyOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeOverlay() {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    document.getElementById('studyOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+    App.session = null;
+    renderHome();
+    if (App.activeTab === 'vocab') renderVocab();
+  }
+
+  function startStudySet(customWords = null, title = '오늘의 세트') {
+    let selected = [];
+    if (Array.isArray(customWords) && customWords.length > 0) {
+      selected = customWords.slice(0, 6);
+    } else {
+      const { dueReviews, dueNew, newPool } = getDueQueue();
+      selected = [...dueReviews.slice(0, 3)];
+      const needMore = 5 - selected.length;
+      if (needMore > 0) {
+        const pool = dueNew.length > 0 ? dueNew : newPool;
+        selected.push(...pool.slice(0, needMore));
+      }
+      if (selected.length === 0) {
+        selected = shuffle(getScopedWords()).slice(0, 5);
+      }
+    }
+
+    const queue = selected.map(w => {
+      const p = getProgress(w.id);
+      if (p.status === 'learning' && p.stage >= 1) {
+        return { type: 'quiz', word: w, isNew: false };
+      }
+      return { type: 'learn', word: w, isNew: p.status === 'new' };
+    });
+
+    App.session = {
+      mode: 'set',
+      title,
+      words: selected,
+      queue,
+      index: 0,
+      solvedCount: 0,
+      missedWords: [],
+      history: [],
+      revealed: false,
+      hintShown: false,
+      answered: false,
+      lastCorrect: false
+    };
+
+    openOverlay();
+    renderStudyStep();
+  }
+
+  function pushSessionHistory() {
+    const s = App.session;
+    s.history.push({
+      queue: s.queue.map(q => ({ ...q })),
+      index: s.index,
+      solvedCount: s.solvedCount,
+      missedWords: [...s.missedWords],
+      progressSnapshot: JSON.stringify(App.state.progress)
+    });
+  }
+
+  function undoSessionStep() {
+    const s = App.session;
+    if (!s || s.history.length === 0) return;
+    const prev = s.history.pop();
+    s.queue = prev.queue;
+    s.index = prev.index;
+    s.solvedCount = prev.solvedCount;
+    s.missedWords = prev.missedWords;
+    App.state.progress = JSON.parse(prev.progressSnapshot);
+    saveState();
+    s.revealed = false;
+    s.hintShown = false;
+    s.answered = false;
+    renderStudyStep();
+  }
+
+  function pickDistractors(targetWord, count = 3) {
+    const pool = (App.session && App.session.title.includes('접속사'))
+      ? App.conjunctions.map(conjToWordObj)
+      : App.words.filter(w => w.level === targetWord.level);
+    const filtered = pool.filter(w => w.id !== targetWord.id && w.ko !== targetWord.ko && w.hanzi !== targetWord.hanzi);
+    return shuffle(filtered).slice(0, count);
+  }
+
+  function renderStudyStep() {
+    const s = App.session;
+    const root = document.getElementById('studyOverlayInner');
+    if (!s) return;
+
+    if (s.index >= s.queue.length) {
+      renderSessionComplete();
+      return;
+    }
+
+    const item = s.queue[s.index];
+    const w = item.word;
+    const pct = Math.round(((s.index) / Math.max(1, s.queue.length)) * 100);
+    const levelSeal = typeof w.level === 'number' ? `${w.level}级` : w.level;
+
+    const topbarHtml = `
+      <div class="study-topbar">
+        <button class="icon-btn" id="btnOverlayClose" title="닫기">✕</button>
+        ${s.history.length > 0 ? `<button class="icon-btn" id="btnOverlayUndo">↩ 이전</button>` : ''}
+        <div class="study-prog-wrap"><div class="study-prog-fill" style="width:${pct}%"></div></div>
+        <span class="study-step-text">${s.index + 1} / ${s.queue.length}</span>
+      </div>
+    `;
+
+    if (item.type === 'learn') {
+      const longClass = w.hanzi.length >= 4 ? 'long' : '';
+      root.innerHTML = `
+        ${topbarHtml}
+        <div class="study-card">
+          <div class="study-card-meta">
+            <span class="seal-badge">${escHtml(levelSeal)}</span>
+            <span class="mode-pill">새 단어 · ${escHtml(w.pos || '어휘')}</span>
+          </div>
+          <div class="study-hanzi ${longClass}">${escHtml(w.hanzi)}</div>
+          <button class="mini-btn jade" id="btnCardSpeak" type="button">🔊 발음 듣기</button>
+
+          <div class="reveal-box ${s.revealed ? 'revealed' : ''}" id="revealBox">
+            ${s.revealed ? `
+              <div>
+                <span class="reveal-pinyin">${escHtml(w.pinyin)}</span>
+                ${w.koPron ? `<span class="reveal-kopron">[${escHtml(w.koPron)}]</span>` : ''}
+              </div>
+              <div class="reveal-ko">${escHtml(w.ko)}</div>
+              ${w.hanja ? `<div class="reveal-hanja">${escHtml(w.hanja)}</div>` : ''}
+            ` : `
+              <div class="reveal-placeholder">👆 눌러서 병음 · 뜻 보기</div>
+            `}
+          </div>
+
+          ${renderExampleCardHtml(w.exZh, w.exPinyin, w.exMeaning, w.hanzi, !s.revealed)}
+
+          ${s.revealed && w.tip ? `
+            <div class="tip-callout">
+              <div class="tip-callout-title">💡 기억 · 헷갈림 주의</div>
+              <div class="tip-callout-body">${escHtml(w.tip)}</div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="study-actions">
+          <button class="btn-unknown" id="btnMarkUnknown">
+            <span>모름 · 외우고 확인</span>
+            <span class="btn-sub-caption">잠시 후 퀴즈로 재확인</span>
+          </button>
+          <button class="btn-known" id="btnMarkKnown">
+            <span>알고 있음</span>
+            <span class="btn-sub-caption">익힘 처리 · 다시 안 나와요</span>
+          </button>
+        </div>
+      `;
+
+      wireExampleCardInteractions(root);
+      document.getElementById('btnOverlayClose').onclick = closeOverlay;
+      const undoBtn = document.getElementById('btnOverlayUndo');
+      if (undoBtn) undoBtn.onclick = undoSessionStep;
+      document.getElementById('btnCardSpeak').onclick = () => speakText(w.hanzi, 'zh-CN', 0.78);
+
+      document.getElementById('revealBox').onclick = () => {
+        if (!s.revealed) {
+          s.revealed = true;
+          vibrate(15);
+          speakText(w.hanzi, 'zh-CN', 0.78);
+          renderStudyStep();
+        }
+      };
+
+      document.getElementById('btnMarkUnknown').onclick = () => {
+        pushSessionHistory();
+        vibrate(25);
+        const cur = getProgress(w.id);
+        App.state.progress[w.id] = {
+          status: 'learning',
+          stage: Math.max(1, cur.stage || 1),
+          weak: true,
+          nextReview: getTodayStr(1)
+        };
+        recordActivity(w.id, item.isNew);
+        // Schedule immediate in-session verification quiz 2-3 cards later
+        const insertAt = Math.min(s.queue.length, s.index + 3);
+        s.queue.splice(insertAt, 0, { type: 'quiz', word: w, isNew: false });
+        s.solvedCount++;
+        s.index++;
+        s.revealed = false;
+        renderStudyStep();
+      };
+
+      document.getElementById('btnMarkKnown').onclick = () => {
+        pushSessionHistory();
+        vibrate(15);
+        App.state.progress[w.id] = {
+          status: 'known',
+          stage: 5,
+          weak: false,
+          nextReview: getTodayStr(30)
+        };
+        recordActivity(w.id, item.isNew);
+        // Remove any scheduled future quiz for this word in this session
+        s.queue = s.queue.filter((q, idx) => idx <= s.index || q.word.id !== w.id);
+        s.solvedCount++;
+        s.index++;
+        s.revealed = false;
+        renderStudyStep();
+      };
+      return;
+    }
+
+    if (item.type === 'quiz') {
+      if (!item.choices) {
+        item.choices = shuffle([w, ...pickDistractors(w, 3)]);
+      }
+      const longClass = w.hanzi.length >= 4 ? 'long' : '';
+      root.innerHTML = `
+        ${topbarHtml}
+        <div class="study-card">
+          <div class="study-card-meta">
+            <span class="seal-badge">${escHtml(levelSeal)}</span>
+            <span class="mode-pill quiz">뜻 고르기</span>
+          </div>
+          <div class="study-hanzi ${longClass}">${escHtml(w.hanzi)}</div>
+          <div style="display:flex; justify-content:center; gap:8px; margin-bottom:4px;">
+            <button class="mini-btn jade" id="btnCardSpeak" type="button">🔊 발음 듣기</button>
+            ${!s.answered ? `<button class="mini-btn" id="btnShowPinyin" type="button">${s.hintShown ? escHtml(w.pinyin) : '병음 보기'}</button>` : `<span class="mini-btn">${escHtml(w.pinyin)}</span>`}
+          </div>
+
+          <div class="choice-list" id="quizChoiceList">
+            ${item.choices.map((c, idx) => {
+              let cls = 'choice-btn';
+              if (s.answered) {
+                if (c.id === w.id) cls += ' correct';
+                else if (idx === s.selectedChoiceIdx) cls += ' wrong';
+              }
+              return `<button class="${cls}" data-idx="${idx}" ${s.answered ? 'disabled' : ''}>
+                <span>${escHtml(c.ko)}</span>
+                ${s.answered && c.id === w.id ? '<span>✓</span>' : ''}
+              </button>`;
+            }).join('')}
+          </div>
+
+          ${s.answered ? `
+            <div class="feedback-banner ${s.lastCorrect ? 'ok' : 'bad'}">
+              ${s.lastCorrect ? '✓ 정답! · 내일 복습으로 넘어갑니다' : '✕ 오답 · 몇 장 뒤에 예문 빈칸으로 다시 나와요'}
+            </div>
+            ${renderExampleCardHtml(w.exZh, w.exPinyin, w.exMeaning, w.hanzi, false)}
+            ${w.tip ? `
+              <div class="tip-callout">
+                <div class="tip-callout-title">💡 기억 · 헷갈림 주의</div>
+                <div class="tip-callout-body">${escHtml(w.tip)}</div>
+              </div>
+            ` : ''}
+          ` : ''}
+        </div>
+
+        ${s.answered ? `
+          <div style="margin-top:auto;">
+            <button class="btn-primary" id="btnQuizNext">다음 →</button>
+          </div>
+        ` : ''}
+      `;
+
+      wireExampleCardInteractions(root);
+      document.getElementById('btnOverlayClose').onclick = closeOverlay;
+      const undoBtn = document.getElementById('btnOverlayUndo');
+      if (undoBtn) undoBtn.onclick = undoSessionStep;
+      document.getElementById('btnCardSpeak').onclick = () => speakText(w.hanzi, 'zh-CN', 0.78);
+
+      const pyBtn = document.getElementById('btnShowPinyin');
+      if (pyBtn) {
+        pyBtn.onclick = () => {
+          s.hintShown = true;
+          renderStudyStep();
+        };
+      }
+
+      if (!s.answered) {
+        root.querySelectorAll('#quizChoiceList .choice-btn').forEach(btn => {
+          btn.onclick = () => {
+            pushSessionHistory();
+            const chosenIdx = Number(btn.dataset.idx);
+            const chosen = item.choices[chosenIdx];
+            const isOk = chosen.id === w.id;
+            s.selectedChoiceIdx = chosenIdx;
+            s.answered = true;
+            s.lastCorrect = isOk;
+            s.solvedCount++;
+
+            const cur = getProgress(w.id);
+            if (isOk) {
+              vibrate(18);
+              const nextStage = Math.min(5, (cur.stage || 0) + 1);
+              App.state.progress[w.id] = {
+                status: nextStage >= 5 ? 'known' : 'learning',
+                stage: nextStage,
+                weak: nextStage < 2 ? cur.weak : false,
+                nextReview: getTodayStr(SRS_DAYS[nextStage] || 1)
+              };
+            } else {
+              vibrate([40, 40, 40]);
+              App.state.progress[w.id] = {
+                status: 'learning',
+                stage: 1,
+                weak: true,
+                nextReview: getTodayStr(1)
+              };
+              if (!s.missedWords.some(m => m.id === w.id)) s.missedWords.push(w);
+              // Escalate to contextual cloze quiz 2-3 cards later!
+              const alreadyCloze = s.queue.slice(s.index + 1).some(q => q.type === 'cloze' && q.word.id === w.id);
+              if (!alreadyCloze && w.exZh && w.exZh.includes(w.hanzi.replace(/…|\.\.\./g, ''))) {
+                const insertAt = Math.min(s.queue.length, s.index + 3);
+                s.queue.splice(insertAt, 0, { type: 'cloze', word: w, isNew: false });
+              }
+            }
+            recordActivity(w.id, false);
+            speakText(w.hanzi, 'zh-CN', 0.8);
+            renderStudyStep();
+          };
+        });
+      } else {
+        document.getElementById('btnQuizNext').onclick = () => {
+          s.index++;
+          s.answered = false;
+          s.hintShown = false;
+          renderStudyStep();
+        };
+      }
+      return;
+    }
+
+    if (item.type === 'cloze') {
+      if (!item.choices) {
+        item.choices = shuffle([w, ...pickDistractors(w, 3)]);
+      }
+      const cleanTarget = w.hanzi.replace(/…|\.\.\./g, '');
+      const blankedSentence = s.answered
+        ? escHtml(w.exZh).replace(escHtml(cleanTarget), `<span class="cloze-blank">${escHtml(cleanTarget)}</span>`)
+        : escHtml(w.exZh).replace(escHtml(cleanTarget), `<span class="cloze-blank">＿＿</span>`);
+
+      root.innerHTML = `
+        ${topbarHtml}
+        <div class="study-card">
+          <div class="study-card-meta">
+            <span class="seal-badge">${escHtml(levelSeal)}</span>
+            <span class="mode-pill cloze">예문 빈칸 · 문맥 복습</span>
+          </div>
+          <div class="cloze-sentence">${blankedSentence}</div>
+          <div style="display:flex; justify-content:center; gap:8px;">
+            ${!s.answered ? `<button class="mini-btn" id="btnClozeHint" type="button">${s.hintShown ? escHtml(w.exMeaning) : '해석 보기'}</button>` : `<div style="font-size:13.5px; font-weight:700; color:var(--text-sub);">${escHtml(w.exMeaning)}</div>`}
+          </div>
+
+          <div class="choice-grid-2" id="clozeChoiceList">
+            ${item.choices.map((c, idx) => {
+              let cls = 'choice-btn zh-choice';
+              if (s.answered) {
+                if (c.id === w.id) cls += ' correct';
+                else if (idx === s.selectedChoiceIdx) cls += ' wrong';
+              }
+              return `<button class="${cls}" data-idx="${idx}" ${s.answered ? 'disabled' : ''}>${escHtml(c.hanzi)}</button>`;
+            }).join('')}
+          </div>
+
+          ${s.answered ? `
+            <div class="feedback-banner ${s.lastCorrect ? 'ok' : 'bad'}">
+              ${s.lastCorrect ? '✓ 문맥 복습 완료! 기억에 단단히 남았어요' : '✕ 다시 확인! 내일 복습 목록 맨 앞에 나올 거예요'}
+            </div>
+            <div style="margin-top:10px; font-size:14px; font-weight:700;">
+              <span class="zh" style="font-size:20px;">${escHtml(w.hanzi)}</span>
+              <span style="color:var(--jade); margin:0 6px;">${escHtml(w.pinyin)}</span>
+              <span>${escHtml(w.ko)}</span>
+            </div>
+            ${renderExampleCardHtml(w.exZh, w.exPinyin, w.exMeaning, w.hanzi, false)}
+          ` : ''}
+        </div>
+
+        ${s.answered ? `
+          <div style="margin-top:auto;">
+            <button class="btn-primary" id="btnClozeNext">다음 →</button>
+          </div>
+        ` : ''}
+      `;
+
+      wireExampleCardInteractions(root);
+      document.getElementById('btnOverlayClose').onclick = closeOverlay;
+      const undoBtn = document.getElementById('btnOverlayUndo');
+      if (undoBtn) undoBtn.onclick = undoSessionStep;
+
+      const hintBtn = document.getElementById('btnClozeHint');
+      if (hintBtn) {
+        hintBtn.onclick = () => {
+          s.hintShown = true;
+          renderStudyStep();
+        };
+      }
+
+      if (!s.answered) {
+        root.querySelectorAll('#clozeChoiceList .choice-btn').forEach(btn => {
+          btn.onclick = () => {
+            pushSessionHistory();
+            const chosenIdx = Number(btn.dataset.idx);
+            const chosen = item.choices[chosenIdx];
+            const isOk = chosen.id === w.id;
+            s.selectedChoiceIdx = chosenIdx;
+            s.answered = true;
+            s.lastCorrect = isOk;
+            s.solvedCount++;
+
+            if (isOk) {
+              vibrate(18);
+              App.state.progress[w.id] = {
+                status: 'learning',
+                stage: 2,
+                weak: false,
+                nextReview: getTodayStr(1)
+              };
+            } else {
+              vibrate([40, 40, 40]);
+              App.state.progress[w.id] = {
+                status: 'learning',
+                stage: 1,
+                weak: true,
+                nextReview: getTodayStr(1)
+              };
+            }
+            recordActivity(w.id, false);
+            speakText(w.exZh, 'zh-CN', 0.82);
+            renderStudyStep();
+          };
+        });
+      } else {
+        document.getElementById('btnClozeNext').onclick = () => {
+          s.index++;
+          s.answered = false;
+          s.hintShown = false;
+          renderStudyStep();
+        };
+      }
+    }
+  }
+
+  function renderSessionComplete() {
+    const s = App.session;
+    const root = document.getElementById('studyOverlayInner');
+    vibrate([20, 30, 20]);
+
+    const missedHtml = s.missedWords.length > 0 ? `
+      <div class="panel" style="text-align:left; margin-top:14px;">
+        <div class="section-label"><span>다시 복습할 약한 단어 (${s.missedWords.length}개)</span></div>
+        ${s.missedWords.map(w => `
+          <div class="cf-word-row">
+            <div><b class="zh" style="font-size:18px;">${escHtml(w.hanzi)}</b> <span style="color:var(--jade); font-weight:700;">${escHtml(w.pinyin)}</span></div>
+            <div style="font-weight:700; color:var(--text-sub);">${escHtml(w.ko)}</div>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
+    root.innerHTML = `
+      <div class="study-topbar">
+        <button class="icon-btn" id="btnOverlayClose">✕</button>
+        <div class="study-prog-wrap"><div class="study-prog-fill" style="width:100%"></div></div>
+        <span class="study-step-text">완료</span>
+      </div>
+
+      <div class="panel complete-hero">
+        <div class="complete-hao">好!</div>
+        <h2 style="margin:0 0 6px; font-size:21px;">세트 학습 완료</h2>
+        <div style="font-size:14px; font-weight:600; color:var(--text-sub);">
+          총 <b>${s.solvedCount}장</b>을 풀었어요.${s.missedWords.length > 0 ? ` 틀린 ${s.missedWords.length}개는 내일 다시 나와요.` : ' 완벽해요!'}
+        </div>
+      </div>
+
+      ${missedHtml}
+
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:auto;">
+        <button class="btn-primary" id="btnMoreSet">⚡ 한 세트 더 공부하기</button>
+        <button class="btn-secondary" id="btnDriveThese">🚗 방금 푼 단어 드라이브 연속 듣기</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn-secondary" id="btnUndoLast">↩ 마지막 카드 다시</button>
+          <button class="btn-secondary" id="btnDoneHome">처음으로</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btnOverlayClose').onclick = closeOverlay;
+    document.getElementById('btnDoneHome').onclick = closeOverlay;
+    document.getElementById('btnMoreSet').onclick = () => startStudySet();
+    document.getElementById('btnUndoLast').onclick = undoSessionStep;
+    document.getElementById('btnDriveThese').onclick = () => {
+      const words = [...s.words];
+      closeOverlay();
+      launchCustomDrive(words, `방금 학습한 단어 (${words.length}개)`);
+    };
+  }
+
+  // ==================== WEAK WORDS PAIR MATCHING GAME ====================
+  function openPairMatch() {
+    const weak = App.words.filter(w => getProgress(w.id).weak);
+    const learning = App.words.filter(w => isLearning(w.id) && !getProgress(w.id).weak);
+    const scoped = shuffle(getScopedWords());
+    const pool = [...shuffle(weak), ...shuffle(learning), ...scoped];
+    const picked = [];
+    const seen = new Set();
+    for (const w of pool) {
+      if (picked.length >= 5) break;
+      if (!seen.has(w.id)) {
+        seen.add(w.id);
+        picked.push(w);
+      }
+    }
+
+    App.session = {
+      mode: 'match',
+      pairs: picked,
+      leftOrder: shuffle(picked),
+      rightOrder: shuffle(picked),
+      selLeft: null,
+      selRight: null,
+      matchedIds: new Set()
+    };
+
+    openOverlay();
+    renderPairMatch();
+  }
+
+  function renderPairMatch() {
+    const s = App.session;
+    const root = document.getElementById('studyOverlayInner');
+    const done = s.matchedIds.size === s.pairs.length;
+
+    root.innerHTML = `
+      <div class="study-topbar">
+        <button class="icon-btn" id="btnOverlayClose">✕</button>
+        <div class="study-prog-wrap"><div class="study-prog-fill" style="width:${(s.matchedIds.size / s.pairs.length) * 100}%"></div></div>
+        <span class="study-step-text">${s.matchedIds.size} / ${s.pairs.length}</span>
+      </div>
+
+      <div class="panel">
+        <div class="section-label">
+          <span>🧩 약한 단어 짝맞추기</span>
+          <span>왼쪽 한자 ↔ 오른쪽 뜻 연결</span>
+        </div>
+        ${done ? `
+          <div class="complete-hero" style="padding:18px 8px;">
+            <div class="complete-hao" style="font-size:52px;">好!</div>
+            <div style="font-size:16px; font-weight:800;">5쌍 모두 연결 완료!</div>
+          </div>
+        ` : `
+          <div class="match-grid">
+            <div class="match-col">
+              ${s.leftOrder.map(w => {
+                const isM = s.matchedIds.has(w.id);
+                const isSel = s.selLeft === w.id;
+                return `<button class="match-tile zh-tile ${isM ? 'matched' : ''} ${isSel ? 'selected' : ''}" data-side="L" data-id="${w.id}">${escHtml(w.hanzi)}</button>`;
+              }).join('')}
+            </div>
+            <div class="match-col">
+              ${s.rightOrder.map(w => {
+                const isM = s.matchedIds.has(w.id);
+                const isSel = s.selRight === w.id;
+                return `<button class="match-tile ko-tile ${isM ? 'matched' : ''} ${isSel ? 'selected' : ''}" data-side="R" data-id="${w.id}">${escHtml(w.ko)}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `}
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:auto;">
+        ${done ? `<button class="btn-primary" id="btnMatchAgain">🔄 한 판 더 하기</button>` : ''}
+        <button class="btn-secondary" id="btnMatchClose">닫기</button>
+      </div>
+    `;
+
+    document.getElementById('btnOverlayClose').onclick = closeOverlay;
+    document.getElementById('btnMatchClose').onclick = closeOverlay;
+    const again = document.getElementById('btnMatchAgain');
+    if (again) again.onclick = openPairMatch;
+
+    root.querySelectorAll('.match-tile').forEach(tile => {
+      tile.onclick = () => {
+        const side = tile.dataset.side;
+        const id = tile.dataset.id;
+        if (side === 'L') {
+          s.selLeft = id;
+          const w = App.wordMap.get(id);
+          if (w) speakText(w.hanzi, 'zh-CN', 0.8);
+        } else {
+          s.selRight = id;
+        }
+
+        if (s.selLeft && s.selRight) {
+          if (s.selLeft === s.selRight) {
+            vibrate(18);
+            s.matchedIds.add(s.selLeft);
+            recordActivity(s.selLeft, false);
+            s.selLeft = null;
+            s.selRight = null;
+            renderPairMatch();
+          } else {
+            vibrate([35, 35, 35]);
+            const lEl = root.querySelector(`.match-tile[data-side="L"][data-id="${s.selLeft}"]`);
+            const rEl = root.querySelector(`.match-tile[data-side="R"][data-id="${s.selRight}"]`);
+            if (lEl) lEl.classList.add('shake');
+            if (rEl) rEl.classList.add('shake');
+            s.selLeft = null;
+            s.selRight = null;
+            setTimeout(() => renderPairMatch(), 320);
+          }
+        } else {
+          renderPairMatch();
+        }
+      };
+    });
+  }
+
+  // ==================== TAB 2: VOCABULARY LIST ====================
+  function getFilteredVocab() {
+    const q = App.vocabQuery.trim().toLowerCase();
+    return App.words.filter(w => {
+      const p = getProgress(w.id);
+      if (App.vocabFilter === '1' && w.level !== 1) return false;
+      if (App.vocabFilter === '2' && w.level !== 2) return false;
+      if (App.vocabFilter === 'weak' && !p.weak) return false;
+      if (App.vocabFilter === 'today' && !App.state.today.solvedIds.includes(w.id)) return false;
+      if (App.vocabFilter === 'known' && !isMastered(w.id)) return false;
+      if (App.vocabFilter === 'new' && p.status !== 'new') return false;
+      if (App.vocabPos !== 'all' && w.pos !== App.vocabPos) return false;
+
+      if (q) {
+        const hay = `${w.hanzi} ${w.pinyin} ${w.koPron} ${w.ko} ${w.en}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderSrsBadge(wordId) {
+    const p = getProgress(wordId);
+    if (p.status === 'known' || p.stage >= 5) {
+      return `<span class="known-pill">알고 있음</span>`;
+    }
+    let dots = '';
+    for (let i = 1; i <= 5; i++) {
+      let cls = 'srs-dot';
+      if (i <= p.stage) cls += p.weak ? ' weak' : ' on';
+      dots += `<i class="${cls}"></i>`;
+    }
+    return `<div class="srs-dots" title="숙련도 ${p.stage}/5">${dots}</div>`;
+  }
+
+  function renderVocab() {
+    const list = getFilteredVocab();
+    document.getElementById('vocabCountLabel').textContent = `총 ${list.length.toLocaleString()}개 단어`;
+
+    const container = document.getElementById('vocabList');
+    const visible = list.slice(0, App.vocabLimit);
+
+    if (visible.length === 0) {
+      container.innerHTML = `<div class="empty-state">조건에 맞는 단어가 없습니다.</div>`;
+      document.getElementById('btnVocabMore').style.display = 'none';
+      return;
+    }
+
+    container.innerHTML = visible.map(w => {
+      const known = isMastered(w.id);
+      return `
+        <div class="vocab-item" data-id="${w.id}">
+          <div class="vocab-head">
+            <div class="vocab-main">
+              <div class="vocab-top">
+                <span class="seal-badge">${w.level}级</span>
+                <span class="vocab-hanzi">${escHtml(w.hanzi)}</span>
+                <span class="vocab-pinyin">${escHtml(w.pinyin)}</span>
+                ${w.koPron ? `<span class="vocab-kopron">[${escHtml(w.koPron)}]</span>` : ''}
+              </div>
+              <div class="vocab-meaning">[${escHtml(w.pos)}] ${escHtml(w.ko)}</div>
+            </div>
+            <div class="vocab-status">${renderSrsBadge(w.id)}</div>
+          </div>
+          <div class="vocab-detail">
+            ${w.hanja ? `<div style="margin-top:10px; font-size:12.5px; color:var(--text-muted); font-weight:700;">한자: ${escHtml(w.hanja)}</div>` : ''}
+            ${renderExampleCardHtml(w.exZh, w.exPinyin, w.exMeaning, w.hanzi, false)}
+            ${w.tip ? `
+              <div class="tip-callout">
+                <div class="tip-callout-title">💡 기억 · 헷갈림 주의</div>
+                <div class="tip-callout-body">${escHtml(w.tip)}</div>
+              </div>
+            ` : ''}
+            <div class="vocab-detail-actions">
+              <button class="mini-btn jade btn-v-speak" type="button" data-zh="${escHtml(w.hanzi)}">🔊 단어 발음</button>
+              ${known
+                ? `<button class="mini-btn coral btn-v-relearn" type="button" data-id="${w.id}">↺ 다시 복습에 넣기</button>`
+                : `<button class="mini-btn jade btn-v-known" type="button" data-id="${w.id}">✓ 알고 있음 처리</button>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    wireExampleCardInteractions(container);
+
+    container.querySelectorAll('.vocab-head').forEach(head => {
+      head.onclick = () => {
+        const item = head.closest('.vocab-item');
+        item.classList.toggle('open');
+      };
+    });
+
+    container.querySelectorAll('.btn-v-speak').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        speakText(btn.dataset.zh, 'zh-CN', 0.8);
+      };
+    });
+
+    container.querySelectorAll('.btn-v-known').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.id;
+        App.state.progress[id] = { status: 'known', stage: 5, weak: false, nextReview: getTodayStr(30) };
+        saveState();
+        renderVocab();
+      };
+    });
+
+    container.querySelectorAll('.btn-v-relearn').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.id;
+        App.state.progress[id] = { status: 'learning', stage: 1, weak: true, nextReview: getTodayStr(0) };
+        saveState();
+        renderVocab();
+      };
+    });
+
+    const moreBtn = document.getElementById('btnVocabMore');
+    const remain = list.length - visible.length;
+    if (remain > 0) {
+      moreBtn.style.display = 'inline-flex';
+      moreBtn.textContent = `${remain.toLocaleString()}개 더 보기`;
+    } else {
+      moreBtn.style.display = 'none';
+    }
+  }
+
+  // ==================== TAB 3: 🚗 DRIVE MODE (CAR HANDS-FREE PLAYER) ====================
+  function launchCustomDrive(words, label) {
+    App.drive.customItems = words;
+    App.drive.customLabel = label;
+    App.drive.source = 'custom';
+    switchTab('drive');
+    buildDriveTracks();
+    loadDriveTrack('0');
+    toggleDrivePlay();
+  }
+
+  function buildDriveTracks() {
+    const sel = document.getElementById('driveTrackSelect');
+    const src = App.drive.source;
+    sel.innerHTML = '';
+
+    document.querySelectorAll('#driveSourceChips .chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.src === src);
+    });
+
+    if (src === 'custom' && App.drive.customItems) {
+      sel.innerHTML = `<option value="0">${escHtml(App.drive.customLabel)}</option>`;
+      return;
+    }
+
+    if (src === 'hsk30_1' || src === 'hsk30_2') {
+      const lvl = src === 'hsk30_1' ? 1 : 2;
+      const list = App.words.filter(w => w.level === lvl);
+      const chunk = 50;
+      const numChunks = Math.ceil(list.length / chunk);
+      let html = `<option value="all">HSK 3.0 ${lvl}급 전체 (1~${list.length}번)</option>`;
+      for (let i = 0; i < numChunks; i++) {
+        const s = i * chunk + 1;
+        const e = Math.min(list.length, (i + 1) * chunk);
+        html += `<option value="${i}">${i + 1}트랙 (${s}~${e}번 · ${e - s + 1}단어)</option>`;
+      }
+      sel.innerHTML = html;
+      sel.value = '0';
+      return;
+    }
+
+    if (src === 'hsk30_weak') {
+      const cnt = App.words.filter(w => getProgress(w.id).weak).length;
+      sel.innerHTML = `<option value="all">약한 단어 전체 (${cnt}개)</option>`;
+      return;
+    }
+
+    if (src === 'hsk30_today') {
+      const cnt = App.state.today.solvedIds.length;
+      sel.innerHTML = `<option value="all">오늘 푼 단어 전체 (${cnt}개)</option>`;
+      return;
+    }
+
+    if (src === 'phrase_2' || src === 'phrase_3') {
+      const cats = src === 'phrase_2' ? App.phrases2 : App.phrases3;
+      sel.innerHTML = cats.map((c, idx) => `<option value="${idx}">${escHtml(c.category)} (${c.sentences.length}문장)</option>`).join('');
+      return;
+    }
+  }
+
+  function loadDriveTrack(trackVal) {
+    stopDriveAudio();
+    App.drive.track = trackVal;
+    const src = App.drive.source;
+    App.drive.isPhrase = (src === 'phrase_2' || src === 'phrase_3');
+
+    if (src === 'custom' && App.drive.customItems) {
+      App.drive.items = App.drive.customItems;
+    } else if (src === 'hsk30_1' || src === 'hsk30_2') {
+      const lvl = src === 'hsk30_1' ? 1 : 2;
+      const all = App.words.filter(w => w.level === lvl);
+      if (trackVal === 'all') {
+        App.drive.items = all;
+      } else {
+        const idx = Number(trackVal) || 0;
+        App.drive.items = all.slice(idx * 50, (idx + 1) * 50);
+      }
+    } else if (src === 'hsk30_weak') {
+      App.drive.items = App.words.filter(w => getProgress(w.id).weak);
+    } else if (src === 'hsk30_today') {
+      App.drive.items = App.state.today.solvedIds.map(id => App.wordMap.get(id)).filter(Boolean);
+    } else if (src === 'phrase_2' || src === 'phrase_3') {
+      const cats = src === 'phrase_2' ? App.phrases2 : App.phrases3;
+      const cat = cats[Number(trackVal) || 0];
+      App.drive.items = cat ? cat.sentences : [];
+    }
+
+    App.drive.index = 0;
+    App.drive.step = 0;
+    renderDriveStage();
+    renderDrivePlaylist();
+  }
+
+  function renderDriveUI() {
+    if (document.getElementById('driveTrackSelect').options.length === 0) {
+      buildDriveTracks();
+      loadDriveTrack(document.getElementById('driveTrackSelect').value || '0');
+    } else {
+      renderDriveStage();
+    }
+  }
+
+  function renderDriveStage(stepText = null) {
+    const d = App.drive;
+    const item = d.items[d.index];
+    const hzEl = document.getElementById('driveHanzi');
+    const pyEl = document.getElementById('drivePinyin');
+    const koEl = document.getElementById('driveKo');
+    const exBox = document.getElementById('driveExBox');
+    const badge = document.getElementById('driveStepBadge');
+    const playBtn = document.getElementById('btnDrivePlay');
+
+    if (stepText) {
+      badge.textContent = stepText;
+    } else {
+      badge.textContent = d.isPhrase
+        ? '🚗 구어 어구 · 중국어 ↔ 뜻 2회 반복 자동 재생'
+        : '🚗 단어 드라이브 · 단어2회 → 뜻 → 예문 → 예문뜻';
+    }
+
+    if (!item) {
+      hzEl.className = 'drive-hanzi phrase-size';
+      hzEl.textContent = '재생할 항목이 없습니다';
+      pyEl.textContent = '';
+      koEl.textContent = '다른 급수나 트랙을 선택해 주세요';
+      exBox.style.display = 'none';
+    } else if (d.isPhrase) {
+      hzEl.className = 'drive-hanzi phrase-size';
+      hzEl.textContent = item.hanzi;
+      pyEl.textContent = item.pinyin || '';
+      koEl.textContent = item.korean || '';
+      exBox.style.display = 'none';
+    } else {
+      hzEl.className = 'drive-hanzi';
+      hzEl.textContent = item.hanzi;
+      pyEl.textContent = `${item.pinyin || ''}${item.koPron ? ` [${item.koPron}]` : ''}`;
+      koEl.textContent = item.ko || '';
+      if (item.exZh) {
+        exBox.style.display = 'block';
+        document.getElementById('driveExZh').textContent = item.exZh;
+        document.getElementById('driveExPy').textContent = item.exPinyin || '';
+        document.getElementById('driveExKo').textContent = item.exMeaning || '';
+      } else {
+        exBox.style.display = 'none';
+      }
+    }
+
+    if (d.isPlaying && !d.isPaused) {
+      playBtn.textContent = '⏸ 일시정지';
+      playBtn.classList.add('playing');
+    } else if (d.isPlaying && d.isPaused) {
+      playBtn.textContent = '▶ 재생 재개';
+      playBtn.classList.remove('playing');
+    } else {
+      playBtn.textContent = '▶ 연속 자동 재생';
+      playBtn.classList.remove('playing');
+    }
+
+    document.querySelectorAll('#drivePlaylist .drive-list-item').forEach((el, idx) => {
+      const isAct = idx === d.index;
+      el.classList.toggle('active', isAct);
+      if (isAct && d.isPlaying) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  }
+
+  function renderDrivePlaylist() {
+    const d = App.drive;
+    document.getElementById('driveListTitle').textContent = `재생 목록 (${d.items.length}개)`;
+    const box = document.getElementById('drivePlaylist');
+
+    if (d.items.length === 0) {
+      box.innerHTML = `<div class="empty-state">목록이 비어 있습니다.</div>`;
+      return;
+    }
+
+    box.innerHTML = d.items.map((it, idx) => {
+      const ko = d.isPhrase ? it.korean : it.ko;
+      return `
+        <div class="drive-list-item ${idx === d.index ? 'active' : ''}" data-idx="${idx}">
+          <div style="min-width:0;">
+            <div style="display:flex; align-items:baseline; gap:8px;">
+              <span style="font-size:11.5px; font-weight:800; color:var(--text-muted);">${idx + 1}</span>
+              <span class="zh" style="font-size:19px; font-weight:800;">${escHtml(it.hanzi)}</span>
+              <span style="font-size:12.5px; font-weight:700; color:var(--jade);">${escHtml(it.pinyin || '')}</span>
+            </div>
+            <div style="font-size:13px; color:var(--text-sub); font-weight:600; margin-top:2px;">${escHtml(ko || '')}</div>
+          </div>
+          <span style="font-size:13px; color:var(--jade); font-weight:800;">▶</span>
+        </div>
+      `;
+    }).join('');
+
+    box.querySelectorAll('.drive-list-item').forEach(el => {
+      el.onclick = () => {
+        const idx = Number(el.dataset.idx);
+        jumpDriveTo(idx, true);
+      };
+    });
+  }
+
+  async function acquireWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !App.drive.wakeLock) {
+        App.drive.wakeLock = await navigator.wakeLock.request('screen');
+      }
+    } catch {}
+  }
+
+  function releaseWakeLock() {
+    if (App.drive.wakeLock) {
+      try { App.drive.wakeLock.release(); } catch {}
+      App.drive.wakeLock = null;
+    }
+  }
+
+  function getDriveSpeed() {
+    const el = document.getElementById('driveSpeedSlider');
+    return el ? parseFloat(el.value) : 0.7;
+  }
+
+  function getDriveGapMs() {
+    const el = document.getElementById('driveGapSlider');
+    return el ? Math.round(parseFloat(el.value) * 1000) : 1500;
+  }
+
+  function driveStepLoop() {
+    const d = App.drive;
+    if (!d.isPlaying || d.isPaused) return;
+    if (d.index >= d.items.length) {
+      stopDriveAudio();
+      return;
+    }
+
+    const item = d.items[d.index];
+    const speed = getDriveSpeed();
+    const slowSpeed = Math.max(0.45, speed * 0.9);
+    let text = '', lang = 'zh-CN', rate = speed, badge = '';
+
+    if (d.isPhrase) {
+      // Phrase 2-repeat pattern: ZH -> KO -> ZH -> KO -> ZH
+      if (d.step === 0 || d.step === 2 || d.step === 4) {
+        text = item.hanzi;
+        lang = 'zh-CN';
+        rate = speed;
+        badge = `🔊 [${d.index + 1}/${d.items.length}] 중국어 어구 (${Math.floor(d.step / 2) + 1}/3)`;
+      } else {
+        text = item.korean;
+        lang = 'ko-KR';
+        rate = 1.0;
+        badge = `🇰🇷 [${d.index + 1}/${d.items.length}] 한국어 해석`;
+      }
+    } else {
+      // BONG Word pattern: ZH(1/2) -> ZH(2/2) -> KO -> [gap] -> ExZH -> ExKO
+      if (d.step === 0) {
+        text = item.hanzi; lang = 'zh-CN'; rate = slowSpeed;
+        badge = `🔊 [${d.index + 1}/${d.items.length}] 단어 발음 (1/2)`;
+      } else if (d.step === 1) {
+        text = item.hanzi; lang = 'zh-CN'; rate = slowSpeed;
+        badge = `🔊 [${d.index + 1}/${d.items.length}] 단어 발음 (2/2)`;
+      } else if (d.step === 2) {
+        text = (item.ko || '').replace(/^~\s*/, ''); lang = 'ko-KR'; rate = 1.0;
+        badge = `🇰🇷 [${d.index + 1}/${d.items.length}] 한국어 뜻`;
+      } else if (d.step === 3) {
+        text = item.exZh || ''; lang = 'zh-CN'; rate = speed;
+        badge = `🔊 [${d.index + 1}/${d.items.length}] 예문 중국어`;
+      } else if (d.step === 4) {
+        text = (item.exMeaning || '').replace(/[\(\)]/g, '').trim(); lang = 'ko-KR'; rate = 1.0;
+        badge = `🇰🇷 [${d.index + 1}/${d.items.length}] 예문 해석`;
+      }
+    }
+
+    renderDriveStage(badge);
+
+    if (!text) {
+      advanceDriveStep();
+      return;
+    }
+
+    const ut = new SpeechSynthesisUtterance(text);
+    ut.lang = lang;
+    ut.rate = rate;
+    ut.onend = () => {
+      if (!d.isPlaying || d.isPaused) return;
+      advanceDriveStep();
+    };
+    ut.onerror = () => {
+      if (!d.isPlaying || d.isPaused) return;
+      advanceDriveStep();
+    };
+    window.speechSynthesis.speak(ut);
+  }
+
+  function advanceDriveStep() {
+    const d = App.drive;
+    d.step++;
+    if (d.step > 4) {
+      d.step = 0;
+      d.index++;
+      d.timer = setTimeout(driveStepLoop, 700);
+    } else if (!d.isPhrase && d.step === 3) {
+      // Wait configured gap before reading example sentence
+      d.timer = setTimeout(driveStepLoop, getDriveGapMs());
+    } else {
+      d.timer = setTimeout(driveStepLoop, 380);
+    }
+  }
+
+  function toggleDrivePlay() {
+    const d = App.drive;
+    if (d.items.length === 0) return;
+
+    if (!d.isPlaying) {
+      d.isPlaying = true;
+      d.isPaused = false;
+      d.step = 0;
+      acquireWakeLock();
+      window.speechSynthesis.cancel();
+      driveStepLoop();
+    } else if (!d.isPaused) {
+      d.isPaused = true;
+      if (d.timer) clearTimeout(d.timer);
+      window.speechSynthesis.cancel();
+      releaseWakeLock();
+      renderDriveStage('⏸ 일시정지됨');
+    } else {
+      d.isPaused = false;
+      acquireWakeLock();
+      driveStepLoop();
+    }
+  }
+
+  function stopDriveAudio() {
+    const d = App.drive;
+    d.isPlaying = false;
+    d.isPaused = false;
+    d.step = 0;
+    if (d.timer) clearTimeout(d.timer);
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    releaseWakeLock();
+    if (document.getElementById('driveHanzi')) renderDriveStage();
+  }
+
+  function jumpDriveTo(idx, autoStart = false) {
+    const d = App.drive;
+    if (d.items.length === 0) return;
+    const clamped = Math.max(0, Math.min(d.items.length - 1, idx));
+    const wasPlaying = d.isPlaying && !d.isPaused;
+    if (d.timer) clearTimeout(d.timer);
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    d.index = clamped;
+    d.step = 0;
+    if (autoStart || wasPlaying) {
+      d.isPlaying = true;
+      d.isPaused = false;
+      acquireWakeLock();
+      driveStepLoop();
+    } else {
+      renderDriveStage();
+    }
+  }
+
+  // ==================== TAB 4: GRAMMAR & CONJUNCTIONS ====================
+  function conjToWordObj(c) {
+    return {
+      id: c.id,
+      level: c.level,
+      hanzi: c.pattern,
+      pinyin: c.pinyin,
+      koPron: '',
+      pos: c.category,
+      ko: c.ko,
+      hanja: '',
+      tip: c.tip,
+      exZh: c.exZh,
+      exPinyin: c.exPinyin,
+      exMeaning: c.exMeaning
+    };
+  }
+
+  function renderGrammarTab() {
+    document.querySelectorAll('#segGrammarSub .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.sub === App.grammarSub);
+    });
+    document.getElementById('subConjView').style.display = App.grammarSub === 'conj' ? 'block' : 'none';
+    document.getElementById('subGrammarView').style.display = App.grammarSub === 'grammar' ? 'block' : 'none';
+
+    if (App.grammarSub === 'conj') {
+      renderConjunctions();
+    } else {
+      renderGrammarList();
+    }
+  }
+
+  function renderConjunctions() {
+    const box = document.getElementById('conjList');
+    box.innerHTML = App.conjunctions.map(c => `
+      <div class="vocab-item" data-id="${c.id}">
+        <div class="vocab-head">
+          <div class="vocab-main">
+            <div class="vocab-top">
+              <span class="seal-badge">${escHtml(c.level)}</span>
+              <span class="vocab-hanzi" style="font-size:19px;">${escHtml(c.pattern)}</span>
+            </div>
+            <div style="font-size:12.5px; color:var(--jade); font-weight:700; margin-top:1px;">${escHtml(c.pinyin)}</div>
+            <div class="vocab-meaning">[${escHtml(c.category)}] ${escHtml(c.ko)}</div>
+          </div>
+          <span style="color:var(--text-muted); font-weight:800;">▾</span>
+        </div>
+        <div class="vocab-detail">
+          ${renderExampleCardHtml(c.exZh, c.exPinyin, c.exMeaning, '', false)}
+          ${c.tip ? `
+            <div class="tip-callout">
+              <div class="tip-callout-title">⚠️ 헷갈림 주의 · 핵심 포인트</div>
+              <div class="tip-callout-body">${escHtml(c.tip)}</div>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `).join('');
+
+    wireExampleCardInteractions(box);
+    box.querySelectorAll('.vocab-head').forEach(h => {
+      h.onclick = () => h.closest('.vocab-item').classList.toggle('open');
+    });
+  }
+
+  function parseGrammarTip(tipString) {
+    if (!tipString) return '';
+    let freq = '상', cls = 'high', desc = tipString;
+    const m = tipString.match(/출제\s*빈도\s*(최상|상|중|하)/);
+    if (m) {
+      freq = m[1];
+      if (freq === '중') cls = 'medium';
+      if (freq === '하') cls = 'low';
+    }
+    const idx = tipString.indexOf('!');
+    if (idx !== -1) desc = tipString.substring(idx + 1).trim();
+    return `
+      <div class="tip-callout">
+        <div class="tip-callout-title" style="display:flex; align-items:center; gap:6px;">
+          <span>💡 출제 빈도</span>
+          <span class="freq-pill ${cls}">${freq}</span>
+        </div>
+        <div class="tip-callout-body">${escHtml(desc)}</div>
+      </div>
+    `;
+  }
+
+  function renderGrammarList() {
+    document.querySelectorAll('#grammarLevelChips .chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.level === App.grammarLevel);
+    });
+
+    const filtered = App.grammar.filter(g => App.grammarLevel === 'ALL' || g.level === App.grammarLevel);
+    const box = document.getElementById('grammarList');
+
+    box.innerHTML = filtered.map(g => `
+      <div class="vocab-item">
+        <div class="vocab-head" style="flex-direction:column; align-items:stretch; gap:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span style="font-size:15.5px; font-weight:800; color:var(--text);">${escHtml(g.title)}</span>
+            <span class="seal-badge">${escHtml(g.level)}</span>
+          </div>
+          <div class="formula-box">${escHtml(g.formula)}</div>
+        </div>
+        <div class="vocab-detail">
+          <div class="grammar-desc" style="margin-top:12px; font-size:13.5px; color:var(--text-sub); line-height:1.55;">
+            ${g.description}
+          </div>
+          ${(g.examples || []).map(ex => renderExampleCardHtml(ex.zh, ex.pinyin, ex.ko, '', false)).join('')}
+          ${parseGrammarTip(g.tip || g.topic)}
+        </div>
+      </div>
+    `).join('');
+
+    wireExampleCardInteractions(box);
+    box.querySelectorAll('.vocab-head').forEach(h => {
+      h.onclick = () => h.closest('.vocab-item').classList.toggle('open');
+    });
+  }
+
+  // ==================== TAB 5: CONFUSABLE HANZI & RADICALS ====================
+  function renderHanziTab() {
+    document.querySelectorAll('#segHanziSub .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.sub === App.hanziSub);
+    });
+    document.getElementById('subConfusableView').style.display = App.hanziSub === 'confusable' ? 'block' : 'none';
+    document.getElementById('subRadicalView').style.display = App.hanziSub === 'radical' ? 'block' : 'none';
+
+    if (App.hanziSub === 'confusable') {
+      renderConfusableGroups();
+    } else {
+      renderRadicals();
+    }
+  }
+
+  function renderConfusableGroups() {
+    const q = App.cfQuery.trim().toLowerCase();
+    const list = App.confusable.filter(g => {
+      if (!q) return true;
+      const hay = `${g.title} ${g.tag} ${g.hint} ${g.chars.map(c => `${c.char} ${c.pinyin} ${c.ko} ${c.words.map(w => w.hanzi + w.ko).join(' ')}`).join(' ')}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    const box = document.getElementById('cfGroupList');
+    if (list.length === 0) {
+      box.innerHTML = `<div class="empty-state">검색 결과가 없습니다.</div>`;
+      return;
+    }
+
+    box.innerHTML = list.map((g, gIdx) => `
+      <div class="cf-group-card" data-gid="${g.id}">
+        <div class="cf-head">
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <span class="seal-badge">${escHtml(g.tag)}</span>
+            <span class="cf-title">${escHtml(g.title)}</span>
+          </div>
+          <button class="mini-btn jade btn-cf-group-quiz" data-gid="${g.id}">구분 연습</button>
+        </div>
+        <div class="cf-hint">${escHtml(g.hint)}</div>
+        <div class="cf-char-grid">
+          ${g.chars.map((c, cIdx) => `
+            <button class="cf-tile" data-cidx="${cIdx}">
+              <span class="cf-tile-zh">${escHtml(c.char)}</span>
+              <span class="cf-tile-py">${escHtml(c.pinyin)}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="cf-expanded-words" style="display:none;"></div>
+      </div>
+    `).join('');
+
+    box.querySelectorAll('.cf-group-card').forEach(card => {
+      const gid = card.dataset.gid;
+      const group = App.confusable.find(x => x.id === gid);
+      const expBox = card.querySelector('.cf-expanded-words');
+
+      card.querySelectorAll('.cf-tile').forEach(tile => {
+        tile.onclick = () => {
+          const cIdx = Number(tile.dataset.cidx);
+          const ch = group.chars[cIdx];
+          const wasActive = tile.classList.contains('active');
+          card.querySelectorAll('.cf-tile').forEach(t => t.classList.remove('active'));
+          if (wasActive) {
+            expBox.style.display = 'none';
+            return;
+          }
+          tile.classList.add('active');
+          speakText(ch.char, 'zh-CN', 0.8);
+          expBox.style.display = 'block';
+          expBox.innerHTML = `
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <div><b class="zh" style="font-size:20px;">${escHtml(ch.char)}</b> <span style="color:var(--jade); font-weight:700;">${escHtml(ch.pinyin)}</span> · <b>${escHtml(ch.ko)}</b></div>
+              <button class="mini-btn jade btn-cf-spk" data-zh="${escHtml(ch.char)}">🔊</button>
+            </div>
+            ${ch.words.map(w => `
+              <div class="cf-word-row">
+                <div><b class="zh" style="font-size:17px;">${escHtml(w.hanzi)}</b> <span style="color:var(--text-sub); font-size:12.5px;">${escHtml(w.pinyin)}</span></div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span style="font-weight:700; font-size:13px;">${escHtml(w.ko)}</span>
+                  <button class="mini-btn btn-cf-spk" data-zh="${escHtml(w.hanzi)}" style="padding:3px 7px;">🔊</button>
+                </div>
+              </div>
+            `).join('')}
+          `;
+          expBox.querySelectorAll('.btn-cf-spk').forEach(sb => {
+            sb.onclick = (ev) => { ev.stopPropagation(); speakText(sb.dataset.zh, 'zh-CN', 0.8); };
+          });
+        };
+      });
+
+      card.querySelector('.btn-cf-group-quiz').onclick = () => startConfusableQuiz([group]);
+    });
+  }
+
+  function startConfusableQuiz(groups) {
+    const allChars = App.confusable.flatMap(g => g.chars.map(c => c.char));
+    const questions = [];
+
+    groups.forEach(g => {
+      g.chars.forEach(ch => {
+        ch.words.forEach(w => {
+          if (w.hanzi.includes(ch.char)) {
+            // 6 choices: prioritize same-group confusable characters!
+            const sameChars = g.chars.map(c => c.char).filter(c => c !== ch.char);
+            const others = shuffle(allChars.filter(c => c !== ch.char && !sameChars.includes(c)));
+            const distractors = [...shuffle(sameChars), ...others].slice(0, 5);
+            questions.push({
+              group: g,
+              targetChar: ch.char,
+              word: w,
+              choices: shuffle([ch.char, ...distractors])
+            });
+          }
+        });
+      });
+    });
+
+    const picked = shuffle(questions).slice(0, 10);
+    if (picked.length === 0) return;
+
+    App.session = {
+      mode: 'cfQuiz',
+      questions: picked,
+      index: 0,
+      correctCount: 0,
+      answered: false,
+      selectedChar: null
+    };
+
+    openOverlay();
+    renderCfQuizStep();
+  }
+
+  function renderCfQuizStep() {
+    const s = App.session;
+    const root = document.getElementById('studyOverlayInner');
+
+    if (s.index >= s.questions.length) {
+      root.innerHTML = `
+        <div class="study-topbar">
+          <button class="icon-btn" id="btnOverlayClose">✕</button>
+          <div class="study-prog-wrap"><div class="study-prog-fill" style="width:100%"></div></div>
+          <span class="study-step-text">완료</span>
+        </div>
+        <div class="panel complete-hero">
+          <div class="complete-hao">好!</div>
+          <h2 style="margin:0 0 6px;">한자 구분 연습 완료</h2>
+          <div style="font-size:15px; font-weight:700; color:var(--text-sub);">${s.questions.length}문제 중 <b style="color:var(--jade);">${s.correctCount}개</b> 정답!</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:auto;">
+          <button class="btn-primary" id="btnCfAgain">🎯 한 번 더 연습하기</button>
+          <button class="btn-secondary" id="btnCfDone">닫기</button>
+        </div>
+      `;
+      document.getElementById('btnOverlayClose').onclick = closeOverlay;
+      document.getElementById('btnCfDone').onclick = closeOverlay;
+      document.getElementById('btnCfAgain').onclick = () => startConfusableQuiz(App.confusable);
+      return;
+    }
+
+    const q = s.questions[s.index];
+    const displayWord = s.answered
+      ? escHtml(q.word.hanzi).replace(escHtml(q.targetChar), `<span class="cloze-blank">${escHtml(q.targetChar)}</span>`)
+      : escHtml(q.word.hanzi).replace(escHtml(q.targetChar), `<span class="cloze-blank">＿</span>`);
+
+    root.innerHTML = `
+      <div class="study-topbar">
+        <button class="icon-btn" id="btnOverlayClose">✕</button>
+        <div class="study-prog-wrap"><div class="study-prog-fill" style="width:${(s.index / s.questions.length) * 100}%"></div></div>
+        <span class="study-step-text">${s.index + 1} / ${s.questions.length}</span>
+      </div>
+
+      <div class="study-card">
+        <div class="study-card-meta">
+          <span class="seal-badge">${escHtml(q.group.tag)}</span>
+          <span class="mode-pill quiz">비슷한 한자 구분</span>
+        </div>
+        <div class="study-hanzi" style="font-size:46px;">${displayWord}</div>
+        <div style="font-size:17px; font-weight:800; color:var(--jade);">${escHtml(q.word.pinyin)}</div>
+        <div style="font-size:18px; font-weight:800; color:var(--text); margin-top:4px;">${escHtml(q.word.ko)}</div>
+
+        <div class="choice-grid-3" id="cfChoices">
+          ${q.choices.map(ch => {
+            let cls = 'choice-btn zh-choice';
+            if (s.answered) {
+              if (ch === q.targetChar) cls += ' correct';
+              else if (ch === s.selectedChar) cls += ' wrong';
+            }
+            return `<button class="${cls}" data-ch="${escHtml(ch)}" ${s.answered ? 'disabled' : ''} style="font-size:28px; min-height:60px;">${escHtml(ch)}</button>`;
+          }).join('')}
+        </div>
+
+        ${s.answered ? `
+          <div class="feedback-banner ${s.selectedChar === q.targetChar ? 'ok' : 'bad'}">
+            ${s.selectedChar === q.targetChar ? '✓ 정확해요!' : `✕ 정답은 '${escHtml(q.targetChar)}' (${escHtml(q.word.hanzi)}) 입니다`}
+          </div>
+          <div class="tip-callout">
+            <div class="tip-callout-title">💡 구분 포인트 (${escHtml(q.group.title)})</div>
+            <div class="tip-callout-body">${escHtml(q.group.hint)}</div>
+          </div>
+        ` : ''}
+      </div>
+
+      ${s.answered ? `<div style="margin-top:auto;"><button class="btn-primary" id="btnCfNext">다음 →</button></div>` : ''}
+    `;
+
+    document.getElementById('btnOverlayClose').onclick = closeOverlay;
+
+    if (!s.answered) {
+      root.querySelectorAll('#cfChoices .choice-btn').forEach(btn => {
+        btn.onclick = () => {
+          s.answered = true;
+          s.selectedChar = btn.dataset.ch;
+          if (s.selectedChar === q.targetChar) {
+            s.correctCount++;
+            vibrate(18);
+          } else {
+            vibrate([35, 35, 35]);
+          }
+          speakText(q.word.hanzi, 'zh-CN', 0.8);
+          renderCfQuizStep();
+        };
+      });
+    } else {
+      document.getElementById('btnCfNext').onclick = () => {
+        s.index++;
+        s.answered = false;
+        s.selectedChar = null;
+        renderCfQuizStep();
+      };
+    }
+  }
+
+  function renderRadicals() {
+    const t = App.radicalTrack;
+    let slice = App.radicals;
+    if (t === '0') slice = App.radicals.slice(0, 16);
+    else if (t === '1') slice = App.radicals.slice(16, 32);
+    else if (t === '2') slice = App.radicals.slice(32, 49);
+    else if (t === '3') slice = App.radicals.slice(49, 71);
+    else if (t === '4') slice = App.radicals.slice(71);
+
+    const box = document.getElementById('radicalList');
+    box.innerHTML = slice.map(r => {
+      const ko = Array.isArray(r.meanings) ? r.meanings.map(m => `[${m.pos}] ${m.ko}`).join(', ') : (r.meaning || '');
+      return `
+        <div class="vocab-item">
+          <div class="vocab-head">
+            <div class="vocab-main">
+              <div class="vocab-top">
+                <span class="seal-badge">부수</span>
+                <span class="vocab-hanzi">${escHtml(r.hanzi)}</span>
+                <span class="vocab-pinyin">${escHtml(r.pinyin)}</span>
+                <span class="vocab-kopron">[${escHtml(r.koPron || '')}]</span>
+              </div>
+              <div class="vocab-meaning">${escHtml(ko)} · ${escHtml(r.hanja || '')}</div>
+            </div>
+            <button class="mini-btn jade btn-rad-spk" data-zh="${escHtml(r.hanzi)}" type="button">🔊</button>
+          </div>
+          <div class="vocab-detail">
+            <div class="tip-callout">
+              <div class="tip-callout-title">🧩 ${escHtml(r.pronTip || '부수 어원 스토리')}</div>
+              <div class="tip-callout-body">${escHtml(r.charTip || '')}</div>
+            </div>
+            ${renderExampleCardHtml(r.exZh, r.exPinyin, r.exMeaning || r.exMean, r.hanzi, false)}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    wireExampleCardInteractions(box);
+    box.querySelectorAll('.vocab-head').forEach(h => {
+      h.onclick = (e) => {
+        if (e.target.closest('.btn-rad-spk')) return;
+        h.closest('.vocab-item').classList.toggle('open');
+      };
+    });
+    box.querySelectorAll('.btn-rad-spk').forEach(b => {
+      b.onclick = (e) => { e.stopPropagation(); speakText(b.dataset.zh, 'zh-CN', 0.8); };
+    });
+  }
+
+  // ==================== Event Bindings & Bootstrap ====================
+  function bindEvents() {
+    // Bottom nav
+    document.querySelectorAll('#bottomNav .nav-item').forEach(btn => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
+
+    // Top bar actions
+    document.getElementById('btnThemeToggle').onclick = toggleTheme;
+    document.getElementById('btnQuickDrive').onclick = () => switchTab('drive');
+    document.getElementById('btnOpenDriveFromHome').onclick = () => switchTab('drive');
+
+    // Home actions
+    document.getElementById('btnStartSet').onclick = () => startStudySet();
+    document.getElementById('btnOpenMatch').onclick = openPairMatch;
+    document.getElementById('tileToday').onclick = () => {
+      App.vocabFilter = 'today';
+      App.vocabQuery = '';
+      App.vocabPos = 'all';
+      App.vocabLimit = 100;
+      document.getElementById('vocabSearch').value = '';
+      document.getElementById('vocabPosFilter').value = 'all';
+      syncVocabFilterChips();
+      switchTab('vocab');
+    };
+    document.getElementById('tileWeak').onclick = () => {
+      App.vocabFilter = 'weak';
+      App.vocabQuery = '';
+      App.vocabPos = 'all';
+      App.vocabLimit = 100;
+      document.getElementById('vocabSearch').value = '';
+      document.getElementById('vocabPosFilter').value = 'all';
+      syncVocabFilterChips();
+      switchTab('vocab');
+    };
+
+    // Inline Settings
+    document.querySelectorAll('#segDailyNew .seg-btn').forEach(b => {
+      b.onclick = () => { App.state.dailyNew = Number(b.dataset.val); saveState(); renderHome(); };
+    });
+    document.querySelectorAll('#segScope .seg-btn').forEach(b => {
+      b.onclick = () => { App.state.scope = b.dataset.val; saveState(); renderHome(); };
+    });
+    document.querySelectorAll('#segVibrate .seg-btn').forEach(b => {
+      b.onclick = () => {
+        App.state.vibrate = b.dataset.val;
+        saveState();
+        if (b.dataset.val === 'on') vibrate(25);
+        renderHome();
+      };
+    });
+
+    // Vocab controls
+    document.querySelectorAll('#vocabFilterChips .chip').forEach(c => {
+      c.onclick = () => {
+        App.vocabFilter = c.dataset.filter;
+        App.vocabLimit = 100;
+        syncVocabFilterChips();
+        renderVocab();
+      };
+    });
+    document.getElementById('vocabSearch').oninput = (e) => {
+      App.vocabQuery = e.target.value;
+      App.vocabLimit = 100;
+      renderVocab();
+    };
+    document.getElementById('vocabPosFilter').onchange = (e) => {
+      App.vocabPos = e.target.value;
+      App.vocabLimit = 100;
+      renderVocab();
+    };
+    document.getElementById('btnVocabMore').onclick = () => {
+      App.vocabLimit += 150;
+      renderVocab();
+    };
+    document.getElementById('btnStudyFiltered').onclick = () => {
+      const list = getFilteredVocab();
+      if (list.length > 0) startStudySet(list.slice(0, 6), '선택 단어 세트');
+    };
+
+    // Drive controls
+    document.querySelectorAll('#driveSourceChips .chip').forEach(c => {
+      c.onclick = () => {
+        App.drive.source = c.dataset.src;
+        buildDriveTracks();
+        loadDriveTrack(document.getElementById('driveTrackSelect').value || '0');
+      };
+    });
+    document.getElementById('driveTrackSelect').onchange = (e) => loadDriveTrack(e.target.value);
+    document.getElementById('btnDrivePlay').onclick = toggleDrivePlay;
+    document.getElementById('btnDriveStop').onclick = stopDriveAudio;
+    document.getElementById('btnDrivePrev').onclick = () => jumpDriveTo(App.drive.index - 1);
+    document.getElementById('btnDriveNext').onclick = () => jumpDriveTo(App.drive.index + 1);
+    document.getElementById('driveSpeedSlider').oninput = (e) => {
+      document.getElementById('driveSpeedVal').textContent = e.target.value;
+    };
+    document.getElementById('driveGapSlider').oninput = (e) => {
+      document.getElementById('driveGapVal').textContent = e.target.value;
+    };
+
+    // Grammar & Conjunctions
+    document.querySelectorAll('#segGrammarSub .seg-btn').forEach(b => {
+      b.onclick = () => { App.grammarSub = b.dataset.sub; renderGrammarTab(); };
+    });
+    document.getElementById('btnStudyConjSet').onclick = () => {
+      const pool = shuffle(App.conjunctions.map(conjToWordObj)).slice(0, 6);
+      startStudySet(pool, '접속사 패턴 집중 세트');
+    };
+    document.querySelectorAll('#grammarLevelChips .chip').forEach(c => {
+      c.onclick = () => { App.grammarLevel = c.dataset.level; renderGrammarList(); };
+    });
+
+    // Confusable Hanzi & Radicals
+    document.querySelectorAll('#segHanziSub .seg-btn').forEach(b => {
+      b.onclick = () => { App.hanziSub = b.dataset.sub; renderHanziTab(); };
+    });
+    document.getElementById('cfSearch').oninput = (e) => {
+      App.cfQuery = e.target.value;
+      renderConfusableGroups();
+    };
+    document.getElementById('btnCfQuizAll').onclick = () => startConfusableQuiz(App.confusable);
+    document.getElementById('radicalTrackSelect').onchange = (e) => {
+      App.radicalTrack = e.target.value;
+      renderRadicals();
+    };
+  }
+
+  function syncVocabFilterChips() {
+    document.querySelectorAll('#vocabFilterChips .chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.filter === App.vocabFilter);
+    });
+  }
+
+  async function init() {
+    App.state = loadState();
+    applyTheme();
+    bindEvents();
+
+    try {
+      const [l1, l2, conj, grammar, cf, rad, p2, p3, legacy3] = await Promise.all([
+        fetchJsonData('hsk30_1.json'),
+        fetchJsonData('hsk30_2.json'),
+        fetchJsonData('conjunctions.json'),
+        fetchJsonData('grammar.json'),
+        fetchJsonData('confusable_hanzi.json'),
+        fetchJsonData('radical.json'),
+        fetchJsonData('hsk2_sentences.json'),
+        fetchJsonData('hsk3_sentences.json'),
+        fetchJsonData('hsk3.json').catch(() => [])
+      ]);
+
+      App.words = [...l1, ...l2];
+      App.words.forEach(w => {
+        App.wordMap.set(w.id, w);
+        registerDict(w.hanzi, w.pinyin, w.ko, `${w.level}级`, w.hanja);
+      });
+
+      // Supplement mini-dictionary with legacy HSK 3 & radicals for richer example word lookup
+      (legacy3 || []).forEach(w => {
+        const ko = Array.isArray(w.meanings) ? w.meanings.map(m => m.ko).join(', ') : (w.meaning || '');
+        registerDict(w.hanzi, w.pinyin, ko, '3급', w.hanja);
+      });
+      (rad || []).forEach(r => {
+        const ko = Array.isArray(r.meanings) ? r.meanings.map(m => m.ko).join(', ') : (r.meaning || '');
+        registerDict(r.hanzi, r.pinyin, ko, '부수', r.hanja);
+      });
+
+      App.conjunctions = conj || [];
+      App.grammar = grammar || [];
+      App.confusable = cf || [];
+      App.radicals = rad || [];
+      App.phrases2 = p2 || [];
+      App.phrases3 = p3 || [];
+
+      // Populate POS filter dropdown
+      const posSet = new Set(App.words.map(w => w.pos).filter(Boolean));
+      const posSel = document.getElementById('vocabPosFilter');
+      Array.from(posSet).sort().forEach(pos => {
+        const opt = document.createElement('option');
+        opt.value = pos;
+        opt.textContent = pos;
+        posSel.appendChild(opt);
+      });
+
+      renderHome();
+      buildDriveTracks();
+      loadDriveTrack('0');
+    } catch (err) {
+      console.error('초기화 실패:', err);
+      document.getElementById('heroDueSub').textContent = '데이터 로딩 중 오류가 발생했습니다.';
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', init);
+})();
