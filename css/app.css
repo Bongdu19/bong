@@ -1611,6 +1611,109 @@ button {
   font-weight: 700;
 }
 
+/* Shanghai Practical Speaking Banner & Cards */
+.shanghai-banner {
+  background: linear-gradient(135deg, var(--jade-soft), var(--surface));
+  border: 1.5px solid var(--jade);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.shanghai-banner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.shanghai-banner-title {
+  font-size: 15.5px;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.shanghai-banner-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-sub);
+  margin-bottom: 12px;
+  line-height: 1.45;
+}
+
+.shanghai-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 15px 16px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.shanghai-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.grammar-tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--jade-soft);
+  color: var(--jade);
+}
+
+.shanghai-ko-prompt {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+
+.shanghai-answer-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 12px;
+  transition: all 0.15s ease;
+}
+
+.shanghai-answer-box.masked {
+  border-style: dashed;
+  border-color: var(--jade);
+  cursor: pointer;
+  text-align: center;
+  padding: 14px 12px;
+}
+
+.shanghai-kopron {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.speak-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(3px); }
   to { opacity: 1; transform: translateY(0); }

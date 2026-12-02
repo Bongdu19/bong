@@ -15,7 +15,7 @@
         <div class="brand-seal">봉</div>
         <div class="brand-text">
           <h1>BONG HSK 3.0</h1>
-          <span>1·2·3급 스마트 암기 &amp; 드라이브</span>
+          <span>상하이 실전 회화 · 1~4급 스마트 학습</span>
         </div>
       </div>
       <div class="top-actions">
@@ -33,6 +33,20 @@
         <button class="btn-primary" id="btnStartSet">
           <span>한 세트 시작 · 2~3분</span>
         </button>
+      </section>
+
+      <section class="shanghai-banner">
+        <div class="shanghai-banner-head">
+          <span class="shanghai-banner-title">🏙️ 상하이 출근·일상 실전 회화 (200문장)</span>
+          <span class="seal-badge">HSK 1~3 문법</span>
+        </div>
+        <div class="shanghai-banner-sub">
+          사무실·회의·위챗·식당·디디택시·배달·집 수리까지, 3급 이하 쉬운 단어와 문법으로 바로 입이 트이는 실전 문장!
+        </div>
+        <div class="quick-row" style="margin-bottom:0;">
+          <button class="btn-primary" id="btnHomeShanghaiSpeak" style="min-height:44px; font-size:13.5px; padding:10px;">🗣️ 말하기 연습</button>
+          <button class="btn-secondary" id="btnHomeShanghaiDrive" style="min-height:44px; font-size:13.5px; padding:10px;">🚗 차에서 쭉 듣기</button>
+        </div>
       </section>
 
       <section class="stats-grid">
@@ -109,6 +123,20 @@
           </div>
         </div>
 
+        <div class="level-prog-item">
+          <div class="level-prog-head">
+            <div class="level-prog-left">
+              <span class="seal-badge">4级</span>
+              <span>HSK 3.0 4급</span>
+            </div>
+            <span id="progL4Text">0 / 972 익힘</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill-known" id="progL4Known" style="width:0%"></div>
+            <div class="prog-fill-learning" id="progL4Learn" style="width:0%"></div>
+          </div>
+        </div>
+
         <div class="prog-legend">
           <span><i class="legend-dot" style="background:var(--jade)"></i>익힘 (알고 있음 포함)</span>
           <span><i class="legend-dot" style="background:var(--amber)"></i>학습 중</span>
@@ -131,6 +159,7 @@
             <button class="seg-btn" data-val="1">1급</button>
             <button class="seg-btn" data-val="2">2급</button>
             <button class="seg-btn" data-val="3">3급</button>
+            <button class="seg-btn" data-val="4">4급</button>
             <button class="seg-btn" data-val="all">전체</button>
           </div>
         </div>
@@ -145,8 +174,8 @@
 
       <div class="footer-note">
         진도와 오답 기록은 이 기기 브라우저에 자동 저장됩니다.<br />
-        HSK 3.0 1급 506 · 2급 750 · 3급 953 (총 2,209단어)<br />
-        구어 999문장 · 문법 46 · 접속사 24 · 부수 101<br />
+        HSK 3.0 1급 506 · 2급 750 · 3급 953 · 4급 972 (총 3,181단어)<br />
+        상하이 실전 200문장 · 구어 999문장 · 문법 46 · 접속사 24 · 부수 101<br />
         단어 목록 출처: <a href="https://github.com/drkameleon/complete-hsk-vocabulary" target="_blank" rel="noopener" style="color:var(--jade); font-weight:700; text-decoration:none;">complete-hsk-vocabulary</a> (MIT)
       </div>
     </main>
@@ -158,6 +187,7 @@
         <button class="chip" data-filter="1">1급</button>
         <button class="chip" data-filter="2">2급</button>
         <button class="chip" data-filter="3">3급</button>
+        <button class="chip" data-filter="4">4급</button>
         <button class="chip" data-filter="weak">약한 단어</button>
         <button class="chip" data-filter="today">오늘 푼</button>
         <button class="chip" data-filter="known">익힘</button>
@@ -183,9 +213,11 @@
     <!-- ==================== TAB 3: DRIVE MODE ==================== -->
     <main id="tab-drive" class="tab-view">
       <div class="chip-row" id="driveSourceChips">
-        <button class="chip active" data-src="hsk30_1">HSK 3.0 1급</button>
+        <button class="chip active" data-src="shanghai">🏙️ 상하이 실전 (200)</button>
+        <button class="chip" data-src="hsk30_1">HSK 3.0 1급</button>
         <button class="chip" data-src="hsk30_2">HSK 3.0 2급</button>
         <button class="chip" data-src="hsk30_3">HSK 3.0 3급</button>
+        <button class="chip" data-src="hsk30_4">HSK 3.0 4급</button>
         <button class="chip" data-src="hsk30_weak">약한 단어</button>
         <button class="chip" data-src="hsk30_today">오늘 푼 단어</button>
         <button class="chip" data-src="phrase_2">구어 2급 (537)</button>
@@ -233,14 +265,39 @@
       <div id="drivePlaylist"></div>
     </main>
 
-    <!-- ==================== TAB 4: GRAMMAR & CONJUNCTIONS ==================== -->
+    <!-- ==================== TAB 4: SHANGHAI SPEAKING & GRAMMAR ==================== -->
     <main id="tab-grammar" class="tab-view">
-      <div class="seg-group" id="segGrammarSub" style="width:100%; display:grid; grid-template-columns:1fr 1fr; margin-bottom:12px;">
-        <button class="seg-btn active" data-sub="conj">연결 · 접속사 24</button>
-        <button class="seg-btn" data-sub="grammar">핵심 문법 46</button>
+      <div class="seg-group" id="segGrammarSub" style="width:100%; display:grid; grid-template-columns:1.25fr 1fr 1fr; margin-bottom:12px;">
+        <button class="seg-btn active" data-sub="shanghai">🏙️ 상하이 회화</button>
+        <button class="seg-btn" data-sub="conj">접속사 24</button>
+        <button class="seg-btn" data-sub="grammar">문법 46</button>
       </div>
 
-      <div id="subConjView">
+      <div id="subShanghaiView">
+        <div class="chip-row" id="shanghaiAreaChips">
+          <button class="chip active" data-area="all">전체 (200문장)</button>
+          <button class="chip" data-area="사무실">🏢 사무실 · 업무 (80)</button>
+          <button class="chip" data-area="일상">🍜 상하이 일상 (120)</button>
+        </div>
+
+        <div class="search-row">
+          <select id="shanghaiCatSelect" class="select-pill" style="width:100%;"></select>
+        </div>
+
+        <div class="speak-mode-bar">
+          <span>🙈 한글만 보고 입으로 말해보기</span>
+          <button class="mini-btn" id="btnToggleSpeakMask" type="button">꺼짐</button>
+        </div>
+
+        <div class="quick-row" style="margin-bottom:12px;">
+          <button class="btn-primary" id="btnShanghaiSpeakQuiz" style="min-height:44px; font-size:13.5px; padding:10px;">🗣️ 이 상황 말하기 세트</button>
+          <button class="btn-secondary" id="btnShanghaiDriveCat" style="min-height:44px; font-size:13.5px; padding:10px;">🚗 이 상황 차에서 듣기</button>
+        </div>
+
+        <div id="shanghaiList"></div>
+      </div>
+
+      <div id="subConjView" style="display:none;">
         <div class="panel panel-tight" style="margin-bottom:12px;">
           <div style="font-size:13px; color:var(--text-sub); font-weight:600; margin-bottom:10px;">
             짝으로 쓰이는 접속사는 패턴째로 외워 두세요. 카드를 눌러 예문과 헷갈림 포인트를 확인할 수 있어요.
@@ -306,8 +363,8 @@
       <span class="nav-label">드라이브</span>
     </button>
     <button class="nav-item" data-tab="grammar">
-      <span class="nav-icon">连</span>
-      <span class="nav-label">문법</span>
+      <span class="nav-icon">说</span>
+      <span class="nav-label">회화·문법</span>
     </button>
     <button class="nav-item" data-tab="hanzi">
       <span class="nav-icon">字</span>
