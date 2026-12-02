@@ -15,7 +15,7 @@
         <div class="brand-seal">봉</div>
         <div class="brand-text">
           <h1>BONG HSK 3.0</h1>
-          <span>1·2급 스마트 암기 &amp; 드라이브</span>
+          <span>1·2·3급 스마트 암기 &amp; 드라이브</span>
         </div>
       </div>
       <div class="top-actions">
@@ -98,13 +98,14 @@
         <div class="level-prog-item">
           <div class="level-prog-head">
             <div class="level-prog-left">
-              <span class="seal-badge muted">3级</span>
-              <span style="color:var(--text-muted)">HSK 3.0 3급</span>
+              <span class="seal-badge">3级</span>
+              <span>HSK 3.0 3급</span>
             </div>
-            <span style="color:var(--text-muted); font-size:12px;">순차 확장 예정</span>
+            <span id="progL3Text">0 / 953 익힘</span>
           </div>
           <div class="prog-track">
-            <div class="prog-fill-known" style="width:0%"></div>
+            <div class="prog-fill-known" id="progL3Known" style="width:0%"></div>
+            <div class="prog-fill-learning" id="progL3Learn" style="width:0%"></div>
           </div>
         </div>
 
@@ -127,9 +128,10 @@
         <div class="setting-row">
           <span class="setting-label">학습 범위</span>
           <div class="seg-group" id="segScope">
-            <button class="seg-btn" data-val="1">1급만</button>
-            <button class="seg-btn" data-val="2">2급만</button>
-            <button class="seg-btn" data-val="all">1급 + 2급</button>
+            <button class="seg-btn" data-val="1">1급</button>
+            <button class="seg-btn" data-val="2">2급</button>
+            <button class="seg-btn" data-val="3">3급</button>
+            <button class="seg-btn" data-val="all">전체</button>
           </div>
         </div>
         <div class="setting-row">
@@ -143,8 +145,9 @@
 
       <div class="footer-note">
         진도와 오답 기록은 이 기기 브라우저에 자동 저장됩니다.<br />
-        HSK 3.0 1급 506 · 2급 750 · 구어 999문장 · 문법 46 · 접속사 24 · 부수 101<br />
-        어휘 기준: complete-hsk-vocabulary (MIT)
+        HSK 3.0 1급 506 · 2급 750 · 3급 953 (총 2,209단어)<br />
+        구어 999문장 · 문법 46 · 접속사 24 · 부수 101<br />
+        단어 목록 출처: <a href="https://github.com/drkameleon/complete-hsk-vocabulary" target="_blank" rel="noopener" style="color:var(--jade); font-weight:700; text-decoration:none;">complete-hsk-vocabulary</a> (MIT)
       </div>
     </main>
 
@@ -154,6 +157,7 @@
         <button class="chip active" data-filter="all">전체</button>
         <button class="chip" data-filter="1">1급</button>
         <button class="chip" data-filter="2">2급</button>
+        <button class="chip" data-filter="3">3급</button>
         <button class="chip" data-filter="weak">약한 단어</button>
         <button class="chip" data-filter="today">오늘 푼</button>
         <button class="chip" data-filter="known">익힘</button>
@@ -181,6 +185,7 @@
       <div class="chip-row" id="driveSourceChips">
         <button class="chip active" data-src="hsk30_1">HSK 3.0 1급</button>
         <button class="chip" data-src="hsk30_2">HSK 3.0 2급</button>
+        <button class="chip" data-src="hsk30_3">HSK 3.0 3급</button>
         <button class="chip" data-src="hsk30_weak">약한 단어</button>
         <button class="chip" data-src="hsk30_today">오늘 푼 단어</button>
         <button class="chip" data-src="phrase_2">구어 2급 (537)</button>

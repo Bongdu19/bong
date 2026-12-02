@@ -339,6 +339,7 @@
     const sc = App.state.scope;
     if (sc === '1') return App.words.filter(w => w.level === 1);
     if (sc === '2') return App.words.filter(w => w.level === 2);
+    if (sc === '3') return App.words.filter(w => w.level === 3);
     return App.words;
   }
 
@@ -421,6 +422,7 @@
     // Level Progress Bars
     const l1 = App.words.filter(w => w.level === 1);
     const l2 = App.words.filter(w => w.level === 2);
+    const l3 = App.words.filter(w => w.level === 3);
 
     const calcLvl = (list) => {
       const known = list.filter(w => isMastered(w.id)).length;
@@ -430,6 +432,7 @@
 
     const p1 = calcLvl(l1);
     const p2 = calcLvl(l2);
+    const p3 = calcLvl(l3);
 
     document.getElementById('progL1Text').textContent = `${p1.known} / ${p1.total} 익힘`;
     document.getElementById('progL1Known').style.width = `${(p1.known / (p1.total || 1)) * 100}%`;
@@ -439,7 +442,11 @@
     document.getElementById('progL2Known').style.width = `${(p2.known / (p2.total || 1)) * 100}%`;
     document.getElementById('progL2Learn').style.width = `${(p2.learn / (p2.total || 1)) * 100}%`;
 
-    const allKnown = p1.known + p2.known;
+    document.getElementById('progL3Text').textContent = `${p3.known} / ${p3.total} 익힘`;
+    document.getElementById('progL3Known').style.width = `${(p3.known / (p3.total || 1)) * 100}%`;
+    document.getElementById('progL3Learn').style.width = `${(p3.learn / (p3.total || 1)) * 100}%`;
+
+    const allKnown = p1.known + p2.known + p3.known;
     const allPct = Math.round((allKnown / (App.words.length || 1)) * 100);
     document.getElementById('totalProgressPct').textContent = `${allPct}% (${allKnown}/${App.words.length})`;
 
@@ -1089,6 +1096,7 @@
       const p = getProgress(w.id);
       if (App.vocabFilter === '1' && w.level !== 1) return false;
       if (App.vocabFilter === '2' && w.level !== 2) return false;
+      if (App.vocabFilter === '3' && w.level !== 3) return false;
       if (App.vocabFilter === 'weak' && !p.weak) return false;
       if (App.vocabFilter === 'today' && !App.state.today.solvedIds.includes(w.id)) return false;
       if (App.vocabFilter === 'known' && !isMastered(w.id)) return false;
@@ -1238,8 +1246,8 @@
       return;
     }
 
-    if (src === 'hsk30_1' || src === 'hsk30_2') {
-      const lvl = src === 'hsk30_1' ? 1 : 2;
+    if (src === 'hsk30_1' || src === 'hsk30_2' || src === 'hsk30_3') {
+      const lvl = src === 'hsk30_1' ? 1 : (src === 'hsk30_2' ? 2 : 3);
       const list = App.words.filter(w => w.level === lvl);
       const chunk = 50;
       const numChunks = Math.ceil(list.length / chunk);
@@ -1281,8 +1289,8 @@
 
     if (src === 'custom' && App.drive.customItems) {
       App.drive.items = App.drive.customItems;
-    } else if (src === 'hsk30_1' || src === 'hsk30_2') {
-      const lvl = src === 'hsk30_1' ? 1 : 2;
+    } else if (src === 'hsk30_1' || src === 'hsk30_2' || src === 'hsk30_3') {
+      const lvl = src === 'hsk30_1' ? 1 : (src === 'hsk30_2' ? 2 : 3);
       const all = App.words.filter(w => w.level === lvl);
       if (trackVal === 'all') {
         App.drive.items = all;
@@ -2117,9 +2125,10 @@
     bindEvents();
 
     try {
-      const [l1, l2, conj, grammar, cf, rad, p2, p3, legacy3] = await Promise.all([
+      const [l1, l2, l3, conj, grammar, cf, rad, p2, p3, legacy3] = await Promise.all([
         fetchJsonData('hsk30_1.json'),
         fetchJsonData('hsk30_2.json'),
+        fetchJsonData('hsk30_3.json'),
         fetchJsonData('conjunctions.json'),
         fetchJsonData('grammar.json'),
         fetchJsonData('confusable_hanzi.json'),
@@ -2129,7 +2138,7 @@
         fetchJsonData('hsk3.json').catch(() => [])
       ]);
 
-      App.words = [...l1, ...l2];
+      App.words = [...l1, ...l2, ...l3];
       App.words.forEach(w => {
         App.wordMap.set(w.id, w);
         registerDict(w.hanzi, w.pinyin, w.ko, `${w.level}级`, w.hanja);
