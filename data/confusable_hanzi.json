@@ -1,0 +1,255 @@
+[
+  {
+    "id": "cf-01",
+    "title": "大 / 太 / 天 / 夫",
+    "tag": "大 계열",
+    "hint": "大(크다)에 점 하나 찍으면 太(너무), 위에 한 획 더하면 天(하늘), 뚫고 올라가면 夫(남편).",
+    "chars": [
+      { "char": "大", "pinyin": "dà", "ko": "크다", "words": [{ "hanzi": "大学", "pinyin": "dàxué", "ko": "대학교" }, { "hanzi": "大家", "pinyin": "dàjiā", "ko": "여러분" }] },
+      { "char": "太", "pinyin": "tài", "ko": "너무, 아주", "words": [{ "hanzi": "太阳", "pinyin": "tàiyáng", "ko": "태양" }, { "hanzi": "太好了", "pinyin": "tài hǎo le", "ko": "정말 좋다" }] },
+      { "char": "天", "pinyin": "tiān", "ko": "하늘, 날", "words": [{ "hanzi": "天气", "pinyin": "tiānqì", "ko": "날씨" }, { "hanzi": "今天", "pinyin": "jīntiān", "ko": "오늘" }] },
+      { "char": "夫", "pinyin": "fū", "ko": "남편, 사내", "words": [{ "hanzi": "丈夫", "pinyin": "zhàngfu", "ko": "남편" }, { "hanzi": "夫人", "pinyin": "fūrén", "ko": "부인" }] }
+    ]
+  },
+  {
+    "id": "cf-02",
+    "title": "请 / 清 / 情 / 晴 / 睛 / 精",
+    "tag": "青 성부",
+    "hint": "오른쪽 青(푸를 청)이 발음(qīng/qíng/jīng)을 만들고, 왼쪽 부수(讠말/氵물/忄마음/日해/目눈/米쌀)가 뜻을 결정합니다.",
+    "chars": [
+      { "char": "请", "pinyin": "qǐng", "ko": "청하다, 부탁하다", "words": [{ "hanzi": "请问", "pinyin": "qǐngwèn", "ko": "말씀 좀 여쭐게요" }, { "hanzi": "请假", "pinyin": "qǐngjià", "ko": "휴가를 내다" }] },
+      { "char": "清", "pinyin": "qīng", "ko": "맑다, 분명하다", "words": [{ "hanzi": "清楚", "pinyin": "qīngchu", "ko": "분명하다" }, { "hanzi": "清单", "pinyin": "qīngdān", "ko": "목록" }] },
+      { "char": "情", "pinyin": "qíng", "ko": "감정, 일", "words": [{ "hanzi": "事情", "pinyin": "shìqing", "ko": "일, 사건" }, { "hanzi": "心情", "pinyin": "xīnqíng", "ko": "기분" }] },
+      { "char": "晴", "pinyin": "qíng", "ko": "(날씨가) 맑다", "words": [{ "hanzi": "晴天", "pinyin": "qíngtiān", "ko": "맑은 날" }, { "hanzi": "天气晴", "pinyin": "tiānqì qíng", "ko": "날씨가 맑다" }] },
+      { "char": "睛", "pinyin": "jīng", "ko": "눈동자", "words": [{ "hanzi": "眼睛", "pinyin": "yǎnjing", "ko": "눈" }] },
+      { "char": "精", "pinyin": "jīng", "ko": "정신, 정교하다", "words": [{ "hanzi": "精彩", "pinyin": "jīngcǎi", "ko": "멋지다" }, { "hanzi": "精神", "pinyin": "jīngshén", "ko": "정신" }] }
+    ]
+  },
+  {
+    "id": "cf-03",
+    "title": "日 / 白 / 百 / 目 / 自",
+    "tag": "日·目 계열",
+    "hint": "日(해) 위에 삐침이 있으면 白(흰색), 白 위에 一을 얹으면 百(100), 안에 두 줄이면 目(눈), 目 위 삐침은 自(스스로).",
+    "chars": [
+      { "char": "日", "pinyin": "rì", "ko": "날, 해", "words": [{ "hanzi": "生日", "pinyin": "shēngrì", "ko": "생일" }, { "hanzi": "日记", "pinyin": "rìjì", "ko": "일기" }] },
+      { "char": "白", "pinyin": "bái", "ko": "희다", "words": [{ "hanzi": "白色", "pinyin": "báisè", "ko": "흰색" }, { "hanzi": "明白", "pinyin": "míngbai", "ko": "이해하다" }] },
+      { "char": "百", "pinyin": "bǎi", "ko": "백(100)", "words": [{ "hanzi": "一百", "pinyin": "yìbǎi", "ko": "100" }, { "hanzi": "百万", "pinyin": "bǎiwàn", "ko": "백만" }] },
+      { "char": "目", "pinyin": "mù", "ko": "눈, 항목", "words": [{ "hanzi": "节目", "pinyin": "jiémù", "ko": "프로그램" }, { "hanzi": "目的", "pinyin": "mùdì", "ko": "목적" }] },
+      { "char": "自", "pinyin": "zì", "ko": "스스로", "words": [{ "hanzi": "自己", "pinyin": "zìjǐ", "ko": "자기 자신" }, { "hanzi": "自行车", "pinyin": "zìxíngchē", "ko": "자전거" }] }
+    ]
+  },
+  {
+    "id": "cf-04",
+    "title": "买 / 卖 / 读 / 头",
+    "tag": "买·卖 혼동",
+    "hint": "买(사다) 위에 열 십(十)을 얹어 물건을 더 내놓으면 卖(팔다)! 讠(말)이 붙으면 读(읽다).",
+    "chars": [
+      { "char": "买", "pinyin": "mǎi", "ko": "사다", "words": [{ "hanzi": "买东西", "pinyin": "mǎi dōngxi", "ko": "물건을 사다" }, { "hanzi": "买票", "pinyin": "mǎi piào", "ko": "표를 사다" }] },
+      { "char": "卖", "pinyin": "mài", "ko": "팔다", "words": [{ "hanzi": "外卖", "pinyin": "wàimài", "ko": "배달 음식" }, { "hanzi": "买卖", "pinyin": "mǎimài", "ko": "장사, 매매" }] },
+      { "char": "读", "pinyin": "dú", "ko": "읽다", "words": [{ "hanzi": "读书", "pinyin": "dúshū", "ko": "책을 읽다" }, { "hanzi": "朗读", "pinyin": "lǎngdú", "ko": "낭독하다" }] },
+      { "char": "头", "pinyin": "tóu", "ko": "머리", "words": [{ "hanzi": "头发", "pinyin": "tóufa", "ko": "머리카락" }, { "hanzi": "里头", "pinyin": "lǐtou", "ko": "안쪽" }] }
+    ]
+  },
+  {
+    "id": "cf-05",
+    "title": "喝 / 渴 / 唱 / 吃",
+    "tag": "口·氵 비교",
+    "hint": "입(口)으로 마시는 건 喝(hē), 물(氵)이 그리워 목마른 건 渴(kě)! 부수 하나로 바로 구분돼요.",
+    "chars": [
+      { "char": "喝", "pinyin": "hē", "ko": "마시다", "words": [{ "hanzi": "喝水", "pinyin": "hē shuǐ", "ko": "물을 마시다" }, { "hanzi": "喝茶", "pinyin": "hē chá", "ko": "차를 마시다" }] },
+      { "char": "渴", "pinyin": "kě", "ko": "목마르다", "words": [{ "hanzi": "口渴", "pinyin": "kǒukě", "ko": "목이 마르다" }, { "hanzi": "解渴", "pinyin": "jiěkě", "ko": "갈증을 풀다" }] },
+      { "char": "唱", "pinyin": "chàng", "ko": "노래하다", "words": [{ "hanzi": "唱歌", "pinyin": "chànggē", "ko": "노래 부르다" }] },
+      { "char": "吃", "pinyin": "chī", "ko": "먹다", "words": [{ "hanzi": "吃饭", "pinyin": "chīfàn", "ko": "밥을 먹다" }, { "hanzi": "好吃", "pinyin": "hǎochī", "ko": "맛있다" }] }
+    ]
+  },
+  {
+    "id": "cf-06",
+    "title": "己 / 已 / 吧 / 把 / 爸",
+    "tag": "巴·己 계열",
+    "hint": "己(자기)는 입이 활짝 열려 있고, 已(이미)는 절반 닫혀 있습니다. 巴에 口→吧, 扌→把, 父→爸.",
+    "chars": [
+      { "char": "己", "pinyin": "jǐ", "ko": "자기 자신", "words": [{ "hanzi": "自己", "pinyin": "zìjǐ", "ko": "자기 자신" }] },
+      { "char": "已", "pinyin": "yǐ", "ko": "이미", "words": [{ "hanzi": "已经", "pinyin": "yǐjīng", "ko": "이미" }] },
+      { "char": "吧", "pinyin": "ba", "ko": "~하자, ~이지요", "words": [{ "hanzi": "好吧", "pinyin": "hǎo ba", "ko": "좋아요" }, { "hanzi": "网吧", "pinyin": "wǎngbā", "ko": "PC방" }] },
+      { "char": "把", "pinyin": "bǎ", "ko": "~을/를(처치), 자루", "words": [{ "hanzi": "一把伞", "pinyin": "yì bǎ sǎn", "ko": "우산 한 개" }] },
+      { "char": "爸", "pinyin": "bà", "ko": "아빠", "words": [{ "hanzi": "爸爸", "pinyin": "bàba", "ko": "아빠" }] }
+    ]
+  },
+  {
+    "id": "cf-07",
+    "title": "木 / 本 / 休 / 体 / 未 / 末",
+    "tag": "木 계열",
+    "hint": "木(나무) 아래에 획이면 뿌리 本(근본). 위가 짧으면 未(아직), 위가 길면 末(끝). 亻+木=休(쉬다), 亻+本=体(몸).",
+    "chars": [
+      { "char": "木", "pinyin": "mù", "ko": "나무", "words": [{ "hanzi": "木头", "pinyin": "mùtou", "ko": "나무, 목재" }] },
+      { "char": "本", "pinyin": "běn", "ko": "권(양사), 근본", "words": [{ "hanzi": "本来", "pinyin": "běnlái", "ko": "원래" }, { "hanzi": "笔记本", "pinyin": "bǐjìběn", "ko": "노트, 노트북" }] },
+      { "char": "休", "pinyin": "xiū", "ko": "쉬다", "words": [{ "hanzi": "休息", "pinyin": "xiūxi", "ko": "휴식하다" }] },
+      { "char": "体", "pinyin": "tǐ", "ko": "몸, 신체", "words": [{ "hanzi": "身体", "pinyin": "shēntǐ", "ko": "신체, 건강" }, { "hanzi": "体育", "pinyin": "tǐyù", "ko": "체육" }] },
+      { "char": "未", "pinyin": "wèi", "ko": "아직, 미래", "words": [{ "hanzi": "未来", "pinyin": "wèilái", "ko": "미래" }] },
+      { "char": "末", "pinyin": "mò", "ko": "끝, 말", "words": [{ "hanzi": "周末", "pinyin": "zhōumò", "ko": "주말" }] }
+    ]
+  },
+  {
+    "id": "cf-08",
+    "title": "门 / 们 / 问 / 间 / 闻",
+    "tag": "门 문틀 계열",
+    "hint": "문(门) 안에 입(口)이 있으면 问(묻다), 해(日)가 비추면 间(사이·방), 귀(耳)를 대면 闻(듣다·뉴스).",
+    "chars": [
+      { "char": "门", "pinyin": "mén", "ko": "문", "words": [{ "hanzi": "门口", "pinyin": "ménkǒu", "ko": "입구" }, { "hanzi": "出门", "pinyin": "chūmén", "ko": "외출하다" }] },
+      { "char": "们", "pinyin": "men", "ko": "~들(복수)", "words": [{ "hanzi": "我们", "pinyin": "wǒmen", "ko": "우리" }, { "hanzi": "朋友们", "pinyin": "péngyoumen", "ko": "친구들" }] },
+      { "char": "问", "pinyin": "wèn", "ko": "묻다", "words": [{ "hanzi": "问题", "pinyin": "wèntí", "ko": "문제, 질문" }, { "hanzi": "访问", "pinyin": "fǎngwèn", "ko": "방문하다" }] },
+      { "char": "间", "pinyin": "jiān", "ko": "사이, 공간", "words": [{ "hanzi": "时间", "pinyin": "shíjiān", "ko": "시간" }, { "hanzi": "房间", "pinyin": "fángjiān", "ko": "방" }] },
+      { "char": "闻", "pinyin": "wén", "ko": "듣다, 냄새 맡다", "words": [{ "hanzi": "新闻", "pinyin": "xīnwén", "ko": "뉴스" }] }
+    ]
+  },
+  {
+    "id": "cf-09",
+    "title": "午 / 牛 / 年 / 半",
+    "tag": "午·牛 혼동",
+    "hint": "午(낮 오)는 위가 뚫리지 않고, 牛(소 우)는 뿔처럼 세로획이 위로 뚫고 나옵니다!",
+    "chars": [
+      { "char": "午", "pinyin": "wǔ", "ko": "낮, 정오", "words": [{ "hanzi": "上午", "pinyin": "shàngwǔ", "ko": "오전" }, { "hanzi": "中午", "pinyin": "zhōngwǔ", "ko": "점심" }, { "hanzi": "下午", "pinyin": "xiàwǔ", "ko": "오후" }] },
+      { "char": "牛", "pinyin": "niú", "ko": "소", "words": [{ "hanzi": "牛奶", "pinyin": "niúnǎi", "ko": "우유" }, { "hanzi": "牛肉", "pinyin": "niúròu", "ko": "소고기" }] },
+      { "char": "年", "pinyin": "nián", "ko": "해, 년", "words": [{ "hanzi": "今年", "pinyin": "jīnnián", "ko": "올해" }, { "hanzi": "年轻", "pinyin": "niánqīng", "ko": "젊다" }] },
+      { "char": "半", "pinyin": "bàn", "ko": "절반, 반", "words": [{ "hanzi": "半天", "pinyin": "bàntiān", "ko": "반나절, 한참" }, { "hanzi": "一半", "pinyin": "yíbàn", "ko": "절반" }] }
+    ]
+  },
+  {
+    "id": "cf-10",
+    "title": "快 / 块 / 决 / 换",
+    "tag": "夬 성부",
+    "hint": "마음(忄)이 급하면 快(빠르다), 흙(土) 덩어리는 块(조각·위안), 얼음(冫)을 깨면 决(결정하다).",
+    "chars": [
+      { "char": "快", "pinyin": "kuài", "ko": "빠르다, 즐겁다", "words": [{ "hanzi": "快乐", "pinyin": "kuàilè", "ko": "즐겁다" }, { "hanzi": "快点儿", "pinyin": "kuàidiǎnr", "ko": "빨리" }] },
+      { "char": "块", "pinyin": "kuài", "ko": "위안(돈), 조각", "words": [{ "hanzi": "一块钱", "pinyin": "yí kuài qián", "ko": "1위안" }, { "hanzi": "一块儿", "pinyin": "yíkuàir", "ko": "함께" }] },
+      { "char": "决", "pinyin": "jué", "ko": "결정하다", "words": [{ "hanzi": "决定", "pinyin": "juédìng", "ko": "결정하다" }, { "hanzi": "解决", "pinyin": "jiějué", "ko": "해결하다" }] },
+      { "char": "换", "pinyin": "huàn", "ko": "바꾸다, 교환하다", "words": [{ "hanzi": "换钱", "pinyin": "huànqián", "ko": "환전하다" }] }
+    ]
+  },
+  {
+    "id": "cf-11",
+    "title": "见 / 贝 / 员 / 贵 / 费",
+    "tag": "见·贝 혼동",
+    "hint": "见(보다)은 아래가 다리(儿), 贝(조개·돈)는 아래가 점 두 개(八)입니다. 돈 관련 글자는 모두 贝!",
+    "chars": [
+      { "char": "见", "pinyin": "jiàn", "ko": "보다, 만나다", "words": [{ "hanzi": "再见", "pinyin": "zàijiàn", "ko": "안녕히 가세요" }, { "hanzi": "看见", "pinyin": "kànjiàn", "ko": "보다" }] },
+      { "char": "贝", "pinyin": "bèi", "ko": "조개, 보배", "words": [{ "hanzi": "宝贝", "pinyin": "bǎobèi", "ko": "보물, 아가" }] },
+      { "char": "员", "pinyin": "yuán", "ko": "직원, 인원", "words": [{ "hanzi": "服务员", "pinyin": "fúwùyuán", "ko": "종업원" }, { "hanzi": "运动员", "pinyin": "yùndòngyuán", "ko": "운동선수" }] },
+      { "char": "贵", "pinyin": "guì", "ko": "비싸다, 귀하다", "words": [{ "hanzi": "贵姓", "pinyin": "guìxìng", "ko": "성함이 어떻게 되세요" }] },
+      { "char": "费", "pinyin": "fèi", "ko": "비용, 소비하다", "words": [{ "hanzi": "免费", "pinyin": "miǎnfèi", "ko": "무료" }, { "hanzi": "学费", "pinyin": "xuéfèi", "ko": "학비" }] }
+    ]
+  },
+  {
+    "id": "cf-12",
+    "title": "话 / 活 / 甜 / 乱",
+    "tag": "舌(혀) 계열",
+    "hint": "舌(혀)에 말(讠)이면 话(말), 물(氵)이 흐르면 活(살다), 달 감(甘)이 붙으면 甜(달다).",
+    "chars": [
+      { "char": "话", "pinyin": "huà", "ko": "말, 이야기", "words": [{ "hanzi": "说话", "pinyin": "shuōhuà", "ko": "말하다" }, { "hanzi": "电话", "pinyin": "diànhuà", "ko": "전화" }] },
+      { "char": "活", "pinyin": "huó", "ko": "살다, 활발하다", "words": [{ "hanzi": "生活", "pinyin": "shēnghuó", "ko": "생활" }, { "hanzi": "活动", "pinyin": "huódòng", "ko": "활동" }] },
+      { "char": "甜", "pinyin": "tián", "ko": "달다", "words": [{ "hanzi": "甜点", "pinyin": "tiándiǎn", "ko": "디저트" }] },
+      { "char": "乱", "pinyin": "luàn", "ko": "어지럽다, 함부로", "words": [{ "hanzi": "很乱", "pinyin": "hěn luàn", "ko": "아주 어지럽다" }] }
+    ]
+  },
+  {
+    "id": "cf-13",
+    "title": "因 / 困 / 国 / 园 / 回",
+    "tag": "囗 에워쌈 계열",
+    "hint": "큰 네모(囗) 안에 大→因(원인), 木→困(졸리다·곤란), 玉→国(나라), 元→园(공원), 口→回(돌아오다).",
+    "chars": [
+      { "char": "因", "pinyin": "yīn", "ko": "원인, ~때문에", "words": [{ "hanzi": "因为", "pinyin": "yīnwèi", "ko": "~때문에" }, { "hanzi": "原因", "pinyin": "yuányīn", "ko": "원인" }] },
+      { "char": "困", "pinyin": "kùn", "ko": "졸리다, 어렵다", "words": [{ "hanzi": "困难", "pinyin": "kùnnan", "ko": "어려움, 곤란" }] },
+      { "char": "国", "pinyin": "guó", "ko": "나라", "words": [{ "hanzi": "中国", "pinyin": "Zhōngguó", "ko": "중국" }, { "hanzi": "国家", "pinyin": "guójiā", "ko": "국가" }] },
+      { "char": "园", "pinyin": "yuán", "ko": "공원, 뜰", "words": [{ "hanzi": "公园", "pinyin": "gōngyuán", "ko": "공원" }, { "hanzi": "动物园", "pinyin": "dòngwùyuán", "ko": "동물원" }] },
+      { "char": "回", "pinyin": "huí", "ko": "돌아오다", "words": [{ "hanzi": "回家", "pinyin": "huíjiā", "ko": "귀가하다" }, { "hanzi": "回答", "pinyin": "huídá", "ko": "대답하다" }] }
+    ]
+  },
+  {
+    "id": "cf-14",
+    "title": "坐 / 座 / 从 / 众",
+    "tag": "人 중복 계열",
+    "hint": "사람 둘이 흙(土) 위에 앉으면 坐(동사: 앉다), 거기에 지붕(广)을 씌우면 座(명사: 좌석)! 사람 둘이 줄 서면 从(~부터).",
+    "chars": [
+      { "char": "坐", "pinyin": "zuò", "ko": "앉다, 타다", "words": [{ "hanzi": "请坐", "pinyin": "qǐngzuò", "ko": "앉으세요" }, { "hanzi": "坐车", "pinyin": "zuòchē", "ko": "차를 타다" }] },
+      { "char": "座", "pinyin": "zuò", "ko": "좌석, 자리", "words": [{ "hanzi": "座位", "pinyin": "zuòwèi", "ko": "좌석" }] },
+      { "char": "从", "pinyin": "cóng", "ko": "~로부터", "words": [{ "hanzi": "从前", "pinyin": "cóngqián", "ko": "예전에" }, { "hanzi": "从来", "pinyin": "cónglái", "ko": "여태껏" }] },
+      { "char": "众", "pinyin": "zhòng", "ko": "무리, 대중", "words": [{ "hanzi": "观众", "pinyin": "guānzhòng", "ko": "관객" }] }
+    ]
+  },
+  {
+    "id": "cf-15",
+    "title": "找 / 我 / 钱 / 成",
+    "tag": "戈(창) 계열",
+    "hint": "손(扌)+창(戈)은 找(찾다), 나 자신은 我(나), 쇠(钅)+창 둘은 钱(돈), 이루는 건 成(되다·이루다).",
+    "chars": [
+      { "char": "找", "pinyin": "zhǎo", "ko": "찾다, 거슬러주다", "words": [{ "hanzi": "找到", "pinyin": "zhǎodào", "ko": "찾아내다" }, { "hanzi": "找钱", "pinyin": "zhǎoqián", "ko": "거스름돈을 주다" }] },
+      { "char": "我", "pinyin": "wǒ", "ko": "나", "words": [{ "hanzi": "我们", "pinyin": "wǒmen", "ko": "우리" }] },
+      { "char": "钱", "pinyin": "qián", "ko": "돈", "words": [{ "hanzi": "花钱", "pinyin": "huāqián", "ko": "돈을 쓰다" }, { "hanzi": "钱包", "pinyin": "qiánbāo", "ko": "지갑" }] },
+      { "char": "成", "pinyin": "chéng", "ko": "이루다, 되다", "words": [{ "hanzi": "完成", "pinyin": "wánchéng", "ko": "완성하다" }, { "hanzi": "成绩", "pinyin": "chéngjì", "ko": "성적" }] }
+    ]
+  },
+  {
+    "id": "cf-16",
+    "title": "今 / 令 / 冷 / 零 / 领",
+    "tag": "今·令 계열",
+    "hint": "今(오늘)은 안에 점 하나가 없고, 令(명령)은 점이 있습니다. 冫(얼음)+令=冷(춥다), 雨(비)+令=零(0·영).",
+    "chars": [
+      { "char": "今", "pinyin": "jīn", "ko": "오늘, 지금", "words": [{ "hanzi": "今天", "pinyin": "jīntiān", "ko": "오늘" }, { "hanzi": "今年", "pinyin": "jīnnián", "ko": "올해" }] },
+      { "char": "冷", "pinyin": "lěng", "ko": "춥다, 차갑다", "words": [{ "hanzi": "冷水", "pinyin": "lěngshuǐ", "ko": "찬물" }, { "hanzi": "冷静", "pinyin": "lěngjìng", "ko": "냉정하다" }] },
+      { "char": "零", "pinyin": "líng", "ko": "영(0), 잔돈", "words": [{ "hanzi": "零钱", "pinyin": "língqián", "ko": "잔돈" }, { "hanzi": "零下", "pinyin": "língxià", "ko": "영하" }] },
+      { "char": "领", "pinyin": "lǐng", "ko": "이끌다, 옷깃", "words": [{ "hanzi": "领导", "pinyin": "lǐngdǎo", "ko": "지도자, 상사" }] }
+    ]
+  },
+  {
+    "id": "cf-17",
+    "title": "办 / 为 / 力 / 边 / 动",
+    "tag": "力·为 혼동",
+    "hint": "力(힘) 양옆에 땀방울 두 개면 办(처리하다), 점이 위와 안쪽에 찍히면 为(~을 위해).",
+    "chars": [
+      { "char": "办", "pinyin": "bàn", "ko": "처리하다, 하다", "words": [{ "hanzi": "办法", "pinyin": "bànfǎ", "ko": "방법" }, { "hanzi": "办公室", "pinyin": "bàngōngshì", "ko": "사무실" }] },
+      { "char": "为", "pinyin": "wèi", "ko": "~을 위해, ~되다", "words": [{ "hanzi": "为什么", "pinyin": "wèishénme", "ko": "왜" }, { "hanzi": "因为", "pinyin": "yīnwèi", "ko": "~때문에" }] },
+      { "char": "力", "pinyin": "lì", "ko": "힘", "words": [{ "hanzi": "努力", "pinyin": "nǔlì", "ko": "노력하다" }, { "hanzi": "能力", "pinyin": "nénglì", "ko": "능력" }] },
+      { "char": "边", "pinyin": "biān", "ko": "옆, 가장자리", "words": [{ "hanzi": "旁边", "pinyin": "pángbiān", "ko": "옆" }, { "hanzi": "一边", "pinyin": "yìbiān", "ko": "한쪽, ~하면서" }] },
+      { "char": "动", "pinyin": "dòng", "ko": "움직이다", "words": [{ "hanzi": "运动", "pinyin": "yùndòng", "ko": "운동하다" }, { "hanzi": "动物", "pinyin": "dòngwù", "ko": "동물" }] }
+    ]
+  },
+  {
+    "id": "cf-18",
+    "title": "人 / 入 / 八 / 儿 / 几",
+    "tag": "초급 기초 획",
+    "hint": "人(사람)은 왼쪽이 받치고, 入(들다)은 오른쪽이 위에서 덮습니다. 八(8)은 사이가 떨어져 있고, 几(몇)는 윗부분이 붙어 있어요.",
+    "chars": [
+      { "char": "人", "pinyin": "rén", "ko": "사람", "words": [{ "hanzi": "别人", "pinyin": "biérén", "ko": "다른 사람" }, { "hanzi": "工人", "pinyin": "gōngrén", "ko": "노동자" }] },
+      { "char": "入", "pinyin": "rù", "ko": "들어가다", "words": [{ "hanzi": "入口", "pinyin": "rùkǒu", "ko": "입구" }, { "hanzi": "进入", "pinyin": "jìnrù", "ko": "진입하다" }] },
+      { "char": "八", "pinyin": "bā", "ko": "여덟(8)", "words": [{ "hanzi": "八月", "pinyin": "bāyuè", "ko": "8월" }] },
+      { "char": "儿", "pinyin": "ér", "ko": "아이, 아들", "words": [{ "hanzi": "儿子", "pinyin": "érzi", "ko": "아들" }, { "hanzi": "女儿", "pinyin": "nǚ'ér", "ko": "딸" }] },
+      { "char": "几", "pinyin": "jǐ", "ko": "몇", "words": [{ "hanzi": "几个", "pinyin": "jǐ ge", "ko": "몇 개" }, { "hanzi": "几点", "pinyin": "jǐ diǎn", "ko": "몇 시" }] }
+    ]
+  },
+  {
+    "id": "cf-19",
+    "title": "工 / 土 / 干 / 千 / 王 / 玉",
+    "tag": "가로획 구별",
+    "hint": "土(흙)는 아래가 길고, 干(마르다·하다)은 아래가 짧고, 千(1000)은 위가 삐침! 王(왕)에 점 찍으면 玉(구슬 옥).",
+    "chars": [
+      { "char": "工", "pinyin": "gōng", "ko": "일, 장인", "words": [{ "hanzi": "工作", "pinyin": "gōngzuò", "ko": "일하다" }, { "hanzi": "工资", "pinyin": "gōngzī", "ko": "월급" }] },
+      { "char": "土", "pinyin": "tǔ", "ko": "흙, 땅", "words": [{ "hanzi": "土豆", "pinyin": "tǔdòu", "ko": "감자" }] },
+      { "char": "干", "pinyin": "gān", "ko": "마르다 / (gàn)하다", "words": [{ "hanzi": "干净", "pinyin": "gānjìng", "ko": "깨끗하다" }, { "hanzi": "干杯", "pinyin": "gānbēi", "ko": "건배" }] },
+      { "char": "千", "pinyin": "qiān", "ko": "천(1000)", "words": [{ "hanzi": "千万", "pinyin": "qiānwàn", "ko": "제발, 꼭" }] },
+      { "char": "王", "pinyin": "wáng", "ko": "왕, 왕씨", "words": [{ "hanzi": "国王", "pinyin": "guówáng", "ko": "국왕" }] },
+      { "char": "玉", "pinyin": "yù", "ko": "옥, 구슬", "words": [{ "hanzi": "玉米", "pinyin": "yùmǐ", "ko": "옥수수" }] }
+    ]
+  },
+  {
+    "id": "cf-20",
+    "title": "看 / 着 / 春 / 省",
+    "tag": "目 하단 계열",
+    "hint": "손(手 변형)을 눈(目) 위에 얹으면 看(보다), 양(羊 변형)+目이면 着(지속/입다), 少+目이면 省(절약하다).",
+    "chars": [
+      { "char": "看", "pinyin": "kàn", "ko": "보다", "words": [{ "hanzi": "看书", "pinyin": "kànshū", "ko": "책을 보다" }, { "hanzi": "看病", "pinyin": "kànbìng", "ko": "진찰받다" }] },
+      { "char": "着", "pinyin": "zhe", "ko": "~한 채로 / (zháo) 닿다", "words": [{ "hanzi": "着急", "pinyin": "zháojí", "ko": "조급하다" }, { "hanzi": "睡着", "pinyin": "shuìzháo", "ko": "잠들다" }] },
+      { "char": "春", "pinyin": "chūn", "ko": "봄", "words": [{ "hanzi": "春天", "pinyin": "chūntiān", "ko": "봄" }, { "hanzi": "春节", "pinyin": "Chūnjié", "ko": "춘절(설날)" }] },
+      { "char": "省", "pinyin": "shěng", "ko": "절약하다, 성(행정)", "words": [{ "hanzi": "省钱", "pinyin": "shěngqián", "ko": "돈을 아끼다" }] }
+    ]
+  }
+]

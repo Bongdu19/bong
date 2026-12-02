@@ -1,106 +1,321 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BONG's HSK 학습관 포털 허브</title>
-    <link rel="icon" href="data:,">
-    <style>
-        :root {
-            --bg-main: #f8fafc;
-            --bg-card: #ffffff;
-            --text-main: #0f172a;
-            --text-sub: #475569;
-            --primary: #6366f1;
-            --border-color: #e2e8f0;
-        }
-        
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
-            background-color: var(--bg-main); 
-            padding: 40px 0; 
-            margin: 0; 
-            color: var(--text-main);
-            letter-spacing: -0.02em;
-            -webkit-font-smoothing: antialiased;
-        }
-        
-        .hub-container { max-width: 900px; margin: 0 auto; padding: 0 20px; text-align: center; }
-        .hub-title { font-size: 38px; font-weight: 800; color: var(--text-main); margin-bottom: 6px; letter-spacing: -0.04em; background: linear-gradient(to right, #4f46e5, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-        .hub-subtitle { font-size: 15px; color: var(--text-sub); margin-bottom: 32px; font-weight: 500; }
-        .hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
-        
-        .hub-card { 
-            background: var(--bg-card); border-radius: 16px; padding: 24px 20px; text-align: center; 
-            text-decoration: none; color: inherit; box-shadow: 0 4px 12px rgba(0,0,0,0.03); 
-            transition: all 0.3s ease; position: relative; display: block; box-sizing: border-box;
-            cursor: pointer;
-        }
-        .hub-card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px rgba(0, 0, 0, 0.06); }
-        .hub-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px; border-radius: 16px 16px 0 0; }
-        
-        .hub-card.hsk::before { background: linear-gradient(to right, #6366f1, #ef4444); }
-        .hub-card.hsk-all::before { background: linear-gradient(to right, #f59e0b, #ef4444); } 
-        .hub-card.radical::before { background: linear-gradient(to right, #10b981, #3b82f6); }
-        .hub-card.pos-all::before { background: linear-gradient(to right, #ec4899, #8b5cf6); }
-        
-        .hub-card h3 { margin: 0 0 8px 0; font-size: 20px; font-weight: 700; color: var(--text-main); }
-        .hub-card p { margin: 0; font-size: 13px; color: var(--text-sub); line-height: 1.5; }
-        .hub-card strong { display: inline-block; margin-top: 8px; font-size: 11px; color: var(--primary); background: #f0fdf4; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BONG HSK 3.0 · 스마트 단어 카드 & 드라이브</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./css/app.css" />
 </head>
 <body>
-
-    <div class="hub-container">
-        <div class="hub-title">BONG HUB</div>
-        <div class="hub-subtitle">원하는 서비스 포털이나 학습 단어장을 선택해 주세요.</div>
-        
-        <div class="hub-grid">
-            <!-- 각 탭 카드를 새롭게 생성될 study.html에 파라미터를 넘기는 주소로 맵핑 -->
-            <a href="study.html?type=all" class="hub-card hsk-all">
-                <h3>👑 HSK 1~3급 통합</h3>
-                <p>총 600단어 완전 마스터 코스<br><strong>학습 & 퀴즈 플립 엔진 통합형</strong></p>
-            </a>
-
-            <a href="study.html?type=pos" class="hub-card pos-all">
-                <h3>✨ HSK 1~3급 품사별 분류</h3>
-                <p>명사, 동사, 대명사, 양사 등 품사별 정복<br><strong>선택 품사 집중 훈련 엔진</strong></p>
-            </a>
-
-            <a href="study.html?type=radical" class="hub-card radical">
-                <h3>🧩 부수로 공부하는 중국어</h3>
-                <p>어원과 스토리로 쉽게 외우는 단어장<br><strong>학습 & 퀴즈 플립 엔진 통합형</strong></p>
-            </a>
-            
-            <a href="study.html?type=1" class="hub-card hsk">
-                <h3>🇨🇳 HSK 1급</h3>
-                <p>기초 150단어 완전 마스터<br><strong>학습 & 퀴즈 플립 엔진 통합형</strong></p>
-            </a>
-            <a href="study.html?type=2" class="hub-card hsk">
-                <h3>🇨🇳 HSK 2급</h3>
-                <p>필수 150단어 완벽 레이아웃<br><strong>학습 & 퀴즈 플립 엔진 통합형</strong></p>
-            </a>
-            <a href="study.html?type=3" class="hub-card hsk">
-                <h3>🇨🇳 HSK 3급</h3>
-                <p>핵심 300단어 입체 분석<br><strong>학습 & 퀴즈 플립 엔진 통합형</strong></p>
-            </a>
-            
-            <a href="./phrase.html?level=2" class="hub-card hsk-all" style="background: linear-gradient(135deg, #fef08a, #fca5a5); border: none;">
-                <h3>🗣️ HSK 2급 구어 어구 마스터</h3>
-                <p>영상 속 원어민 예문 537개 완벽 암기<br><strong>[중국어+뜻] 2회 반복 특화 재생 엔진</strong></p>
-            </a>
-            
-            <a href="./phrase.html?level=3" class="hub-card hsk-all" style="background: linear-gradient(135deg, #fef08a, #fca5a5); border: none;">
-                <h3>🗣️ HSK 3급 구어 어구 마스터</h3>
-                <p>영상 속 원어민 예문 462개 완벽 암기<br><strong>[중국어+뜻] 2회 반복 특화 재생 엔진</strong></p>
-            </a>            
-
-            <a href="grammar.html" class="hub-card hsk-all" style="background: linear-gradient(135deg, #fef08a, #fca5a5); border: none;">
-                <h3>Grammar 📝</h3>
-                <p>把자문, 비교문 등 HSK 필수 핵심 어법 46가지를 예문과 팁으로 정복합니다.</p>
-            </a>            
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-seal">봉</div>
+        <div class="brand-text">
+          <h1>BONG HSK 3.0</h1>
+          <span>1·2급 스마트 암기 &amp; 드라이브</span>
         </div>
-    </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnQuickDrive" title="차량용 드라이브 모드">🚗 드라이브</button>
+        <button class="icon-btn" id="btnThemeToggle" title="라이트/다크 모드 전환">🌙</button>
+      </div>
+    </header>
 
+    <!-- ==================== TAB 1: HOME ==================== -->
+    <main id="tab-home" class="tab-view active">
+      <section class="panel hero-card">
+        <div class="hero-eyebrow">오늘 할 카드</div>
+        <div class="hero-count" id="heroDueCount">-</div>
+        <div class="hero-sub" id="heroDueSub">데이터를 불러오는 중...</div>
+        <button class="btn-primary" id="btnStartSet">
+          <span>한 세트 시작 · 2~3분</span>
+        </button>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stat-tile">
+          <div class="stat-val streak-num" id="statStreak">0</div>
+          <div class="stat-name">연속 학습일</div>
+        </div>
+        <div class="stat-tile clickable" id="tileToday">
+          <div class="stat-val" id="statToday">0</div>
+          <div class="stat-name">오늘 푼 카드 ›</div>
+        </div>
+        <div class="stat-tile clickable" id="tileWeak">
+          <div class="stat-val weak-num" id="statWeak">0</div>
+          <div class="stat-name">약한 단어 ›</div>
+        </div>
+      </section>
+
+      <section class="quick-row">
+        <button class="quick-btn" id="btnOpenMatch">
+          <span class="quick-btn-title">🧩 약한 단어 짝맞추기</span>
+          <span class="quick-btn-sub">5쌍 빠르게 연결 복습</span>
+        </button>
+        <button class="quick-btn" id="btnOpenDriveFromHome">
+          <span class="quick-btn-title">🚗 차량 연속 듣기</span>
+          <span class="quick-btn-sub">단어·예문·구어 핸즈프리</span>
+        </button>
+      </section>
+
+      <section class="panel">
+        <div class="section-label">
+          <span>HSK 3.0 급수별 진도</span>
+          <span id="totalProgressPct">0%</span>
+        </div>
+
+        <div class="level-prog-item">
+          <div class="level-prog-head">
+            <div class="level-prog-left">
+              <span class="seal-badge">1级</span>
+              <span>HSK 3.0 1급</span>
+            </div>
+            <span id="progL1Text">0 / 506 익힘</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill-known" id="progL1Known" style="width:0%"></div>
+            <div class="prog-fill-learning" id="progL1Learn" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="level-prog-item">
+          <div class="level-prog-head">
+            <div class="level-prog-left">
+              <span class="seal-badge">2级</span>
+              <span>HSK 3.0 2급</span>
+            </div>
+            <span id="progL2Text">0 / 750 익힘</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill-known" id="progL2Known" style="width:0%"></div>
+            <div class="prog-fill-learning" id="progL2Learn" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="level-prog-item">
+          <div class="level-prog-head">
+            <div class="level-prog-left">
+              <span class="seal-badge muted">3级</span>
+              <span style="color:var(--text-muted)">HSK 3.0 3급</span>
+            </div>
+            <span style="color:var(--text-muted); font-size:12px;">순차 확장 예정</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill-known" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="prog-legend">
+          <span><i class="legend-dot" style="background:var(--jade)"></i>익힘 (알고 있음 포함)</span>
+          <span><i class="legend-dot" style="background:var(--amber)"></i>학습 중</span>
+        </div>
+      </section>
+
+      <section class="panel panel-tight">
+        <div class="section-label"><span>빠른 학습 설정</span></div>
+        <div class="setting-row">
+          <span class="setting-label">하루 새 단어</span>
+          <div class="seg-group" id="segDailyNew">
+            <button class="seg-btn" data-val="10">10개</button>
+            <button class="seg-btn" data-val="20">20개</button>
+            <button class="seg-btn" data-val="30">30개</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">학습 범위</span>
+          <div class="seg-group" id="segScope">
+            <button class="seg-btn" data-val="1">1급만</button>
+            <button class="seg-btn" data-val="2">2급만</button>
+            <button class="seg-btn" data-val="all">1급 + 2급</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">진동 피드백</span>
+          <div class="seg-group" id="segVibrate">
+            <button class="seg-btn" data-val="on">켜기</button>
+            <button class="seg-btn" data-val="off">끄기</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer-note">
+        진도와 오답 기록은 이 기기 브라우저에 자동 저장됩니다.<br />
+        HSK 3.0 1급 506 · 2급 750 · 구어 999문장 · 문법 46 · 접속사 24 · 부수 101<br />
+        어휘 기준: complete-hsk-vocabulary (MIT)
+      </div>
+    </main>
+
+    <!-- ==================== TAB 2: VOCABULARY ==================== -->
+    <main id="tab-vocab" class="tab-view">
+      <div class="chip-row" id="vocabFilterChips">
+        <button class="chip active" data-filter="all">전체</button>
+        <button class="chip" data-filter="1">1급</button>
+        <button class="chip" data-filter="2">2급</button>
+        <button class="chip" data-filter="weak">약한 단어</button>
+        <button class="chip" data-filter="today">오늘 푼</button>
+        <button class="chip" data-filter="known">익힘</button>
+        <button class="chip" data-filter="new">미학습</button>
+      </div>
+
+      <div class="search-row">
+        <input type="search" id="vocabSearch" class="search-input" placeholder="한자 · 병음 · 한글발음 · 뜻 검색" />
+        <select id="vocabPosFilter" class="select-pill">
+          <option value="all">품사 전체</option>
+        </select>
+      </div>
+
+      <div class="section-label">
+        <span id="vocabCountLabel">0개 단어</span>
+        <button class="mini-btn jade" id="btnStudyFiltered">▶ 이 목록으로 세트 학습</button>
+      </div>
+
+      <div id="vocabList"></div>
+      <button class="btn-secondary" id="btnVocabMore" style="display:none; margin-top:8px;">더 보기</button>
+    </main>
+
+    <!-- ==================== TAB 3: DRIVE MODE ==================== -->
+    <main id="tab-drive" class="tab-view">
+      <div class="chip-row" id="driveSourceChips">
+        <button class="chip active" data-src="hsk30_1">HSK 3.0 1급</button>
+        <button class="chip" data-src="hsk30_2">HSK 3.0 2급</button>
+        <button class="chip" data-src="hsk30_weak">약한 단어</button>
+        <button class="chip" data-src="hsk30_today">오늘 푼 단어</button>
+        <button class="chip" data-src="phrase_2">구어 2급 (537)</button>
+        <button class="chip" data-src="phrase_3">구어 3급 (462)</button>
+      </div>
+
+      <div class="search-row">
+        <select id="driveTrackSelect" class="select-pill" style="width:100%;"></select>
+      </div>
+
+      <section class="drive-stage">
+        <div class="drive-status-pill" id="driveStepBadge">🚗 재생 대기 중 · 단어2회 → 뜻 → 예문 → 예문뜻</div>
+        <div class="drive-hanzi" id="driveHanzi">재생을 눌러주세요</div>
+        <div class="drive-pinyin" id="drivePinyin"></div>
+        <div class="drive-ko" id="driveKo"></div>
+        <div class="drive-ex" id="driveExBox" style="display:none;">
+          <div class="zh" id="driveExZh" style="font-size:17px; font-weight:800;"></div>
+          <div id="driveExPy" style="font-size:12.5px; color:var(--text-sub); margin-top:2px;"></div>
+          <div id="driveExKo" style="font-size:13.5px; font-weight:700; margin-top:2px;"></div>
+        </div>
+
+        <div class="drive-controls">
+          <button class="drive-btn" id="btnDrivePrev" title="이전">⏮</button>
+          <button class="drive-btn play" id="btnDrivePlay">▶ 연속 자동 재생</button>
+          <button class="drive-btn" id="btnDriveNext" title="다음">⏭</button>
+          <button class="drive-btn" id="btnDriveStop" title="정지">⏹</button>
+        </div>
+
+        <div class="drive-sliders">
+          <div class="slider-line">
+            <span>중국어 속도 <b id="driveSpeedVal">0.7</b>x</span>
+            <input type="range" id="driveSpeedSlider" min="0.4" max="1.3" step="0.1" value="0.7" />
+          </div>
+          <div class="slider-line">
+            <span>예문 대기 간격 <b id="driveGapVal">1.5</b>초</span>
+            <input type="range" id="driveGapSlider" min="0.5" max="3.0" step="0.5" value="1.5" />
+          </div>
+        </div>
+      </section>
+
+      <div class="section-label">
+        <span id="driveListTitle">재생 목록</span>
+        <span style="font-size:11.5px;">항목 터치 시 해당 위치부터 재생</span>
+      </div>
+      <div id="drivePlaylist"></div>
+    </main>
+
+    <!-- ==================== TAB 4: GRAMMAR & CONJUNCTIONS ==================== -->
+    <main id="tab-grammar" class="tab-view">
+      <div class="seg-group" id="segGrammarSub" style="width:100%; display:grid; grid-template-columns:1fr 1fr; margin-bottom:12px;">
+        <button class="seg-btn active" data-sub="conj">연결 · 접속사 24</button>
+        <button class="seg-btn" data-sub="grammar">핵심 문법 46</button>
+      </div>
+
+      <div id="subConjView">
+        <div class="panel panel-tight" style="margin-bottom:12px;">
+          <div style="font-size:13px; color:var(--text-sub); font-weight:600; margin-bottom:10px;">
+            짝으로 쓰이는 접속사는 패턴째로 외워 두세요. 카드를 눌러 예문과 헷갈림 포인트를 확인할 수 있어요.
+          </div>
+          <button class="btn-primary" id="btnStudyConjSet">⚡ 접속사만 한 세트 공부하기</button>
+        </div>
+        <div id="conjList"></div>
+      </div>
+
+      <div id="subGrammarView" style="display:none;">
+        <div class="chip-row" id="grammarLevelChips">
+          <button class="chip active" data-level="ALL">전체 (46)</button>
+          <button class="chip" data-level="HSK2">HSK 2급</button>
+          <button class="chip" data-level="HSK3">HSK 3급</button>
+        </div>
+        <div id="grammarList"></div>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 5: CONFUSABLE HANZI & RADICALS ==================== -->
+    <main id="tab-hanzi" class="tab-view">
+      <div class="seg-group" id="segHanziSub" style="width:100%; display:grid; grid-template-columns:1fr 1fr; margin-bottom:12px;">
+        <button class="seg-btn active" data-sub="confusable">헷갈림 한자 20그룹</button>
+        <button class="seg-btn" data-sub="radical">부수 단어장 101</button>
+      </div>
+
+      <div id="subConfusableView">
+        <div class="search-row">
+          <input type="search" id="cfSearch" class="search-input" placeholder="한자 · 병음 · 뜻 검색" />
+        </div>
+        <button class="btn-primary" id="btnCfQuizAll" style="margin-bottom:12px;">🎯 전체 섞어서 한자 구분 연습 (10문제)</button>
+        <div id="cfGroupList"></div>
+      </div>
+
+      <div id="subRadicalView" style="display:none;">
+        <div class="search-row">
+          <select id="radicalTrackSelect" class="select-pill" style="width:100%;">
+            <option value="all">전체 부수 단어 (1~101번)</option>
+            <option value="0">1일차 子, 女 부수 (1~16번)</option>
+            <option value="1">2일차 足, 目 부수 (17~32번)</option>
+            <option value="2">3일차 心/忄, 耳 부수 (33~49번)</option>
+            <option value="3">4일차 月(육달월), 水/氵 부수 (50~71번)</option>
+            <option value="4">5일차 火/灬, 土, 石, 金, 雨, 禾 (72~101번)</option>
+          </select>
+        </div>
+        <div id="radicalList"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Pill Bottom Navigation -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="메인 메뉴">
+    <button class="nav-item active" data-tab="home">
+      <span class="nav-icon">学</span>
+      <span class="nav-label">홈</span>
+    </button>
+    <button class="nav-item" data-tab="vocab">
+      <span class="nav-icon">词</span>
+      <span class="nav-label">단어장</span>
+    </button>
+    <button class="nav-item" data-tab="drive">
+      <span class="nav-icon">车</span>
+      <span class="nav-label">드라이브</span>
+    </button>
+    <button class="nav-item" data-tab="grammar">
+      <span class="nav-icon">连</span>
+      <span class="nav-label">문법</span>
+    </button>
+    <button class="nav-item" data-tab="hanzi">
+      <span class="nav-icon">字</span>
+      <span class="nav-label">한자</span>
+    </button>
+  </nav>
+
+  <!-- Full-Screen Overlay for Active-Recall Set / Matching / Hanzi Discrimination Quiz -->
+  <div class="overlay" id="studyOverlay" role="dialog" aria-modal="true">
+    <div class="overlay-inner" id="studyOverlayInner"></div>
+  </div>
+
+  <script src="./js/word-core.js"></script>
+  <script src="./js/app.js"></script>
 </body>
 </html>
