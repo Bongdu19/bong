@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -7,6 +8,7 @@
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="./css/app.css" />
 </head>
+
 <body>
   <div class="app-shell">
     <!-- Top Bar -->
@@ -37,15 +39,23 @@
 
       <section class="shanghai-banner">
         <div class="shanghai-banner-head">
-          <span class="shanghai-banner-title">🏙️ 상하이 출근·일상 실전 회화 (200문장)</span>
+          <span class="shanghai-banner-title">🏦 은행 IT 부장 · 상하이 실전 회화 (280문장)</span>
           <span class="seal-badge">HSK 1~3 문법</span>
         </div>
         <div class="shanghai-banner-sub">
-          사무실·회의·위챗·식당·디디택시·배달·집 수리까지, 3급 이하 쉬운 단어와 문법으로 바로 입이 트이는 실전 문장!
+          중국 지점 IT 총괄(장애·보안·본점·벤더) 80문장 + 상하이 사무실·일상 200문장! 쉬운 1~3급 문법으로 바로 말해보세요.
+        </div>
+        <div class="quick-row" style="margin-bottom:8px;">
+          <button class="btn-primary" id="btnHomeBankItSpeak"
+            style="min-height:44px; font-size:13px; padding:10px;">🏦 은행 IT 부장 말하기</button>
+          <button class="btn-secondary" id="btnHomeBankItDrive"
+            style="min-height:44px; font-size:13px; padding:10px;">🚗 IT 부장 차에서 듣기</button>
         </div>
         <div class="quick-row" style="margin-bottom:0;">
-          <button class="btn-primary" id="btnHomeShanghaiSpeak" style="min-height:44px; font-size:13.5px; padding:10px;">🗣️ 말하기 연습</button>
-          <button class="btn-secondary" id="btnHomeShanghaiDrive" style="min-height:44px; font-size:13.5px; padding:10px;">🚗 차에서 쭉 듣기</button>
+          <button class="btn-secondary" id="btnHomeShanghaiSpeak"
+            style="min-height:40px; font-size:12.5px; padding:8px;">🗣️ 상하이 전체 말하기</button>
+          <button class="btn-secondary" id="btnHomeShanghaiDrive"
+            style="min-height:40px; font-size:12.5px; padding:8px;">🚗 상하이 280문장 듣기</button>
         </div>
       </section>
 
@@ -175,8 +185,9 @@
       <div class="footer-note">
         진도와 오답 기록은 이 기기 브라우저에 자동 저장됩니다.<br />
         HSK 3.0 1급 506 · 2급 750 · 3급 953 · 4급 972 (총 3,181단어)<br />
-        상하이 실전 200문장 · 구어 999문장 · 문법 46 · 접속사 24 · 부수 101<br />
-        단어 목록 출처: <a href="https://github.com/drkameleon/complete-hsk-vocabulary" target="_blank" rel="noopener" style="color:var(--jade); font-weight:700; text-decoration:none;">complete-hsk-vocabulary</a> (MIT)
+        상하이·은행IT 280문장 · 구어 999문장 · 문법 46 · 접속사 24 · 부수 101<br />
+        단어 목록 출처: <a href="https://github.com/drkameleon/complete-hsk-vocabulary" target="_blank" rel="noopener"
+          style="color:var(--jade); font-weight:700; text-decoration:none;">complete-hsk-vocabulary</a> (MIT)
       </div>
     </main>
 
@@ -213,7 +224,8 @@
     <!-- ==================== TAB 3: DRIVE MODE ==================== -->
     <main id="tab-drive" class="tab-view">
       <div class="chip-row" id="driveSourceChips">
-        <button class="chip active" data-src="shanghai">🏙️ 상하이 실전 (200)</button>
+        <button class="chip active" data-src="bank_it">🏦 은행 IT 부장 (80)</button>
+        <button class="chip" data-src="shanghai">🏙️ 상하이 전체 (280)</button>
         <button class="chip" data-src="hsk30_1">HSK 3.0 1급</button>
         <button class="chip" data-src="hsk30_2">HSK 3.0 2급</button>
         <button class="chip" data-src="hsk30_3">HSK 3.0 3급</button>
@@ -228,16 +240,31 @@
         <select id="driveTrackSelect" class="select-pill" style="width:100%;"></select>
       </div>
 
-      <section class="drive-stage">
-        <div class="drive-status-pill" id="driveStepBadge">🚗 재생 대기 중 · 단어2회 → 뜻 → 예문 → 예문뜻</div>
-        <div class="drive-hanzi" id="driveHanzi">재생을 눌러주세요</div>
-        <div class="drive-pinyin" id="drivePinyin"></div>
-        <div class="drive-ko" id="driveKo"></div>
+      <section class="drive-stage" id="driveStageCard">
+        <div class="drive-meta-row">
+          <div class="drive-status-pill" id="driveStepBadge" style="margin-bottom:0;">🚗 재생 대기 중</div>
+          <span class="grammar-tag" id="driveTagBadge" style="display:none;"></span>
+        </div>
+
+        <div class="ex-card" style="margin-top:0; background:transparent; border:none; padding:0; text-align:center;">
+          <div class="drive-hanzi ex-zh-line" id="driveHanzi" data-sentence="">재생을 눌러주세요</div>
+          <div class="drive-pinyin" id="drivePinyin"></div>
+          <div class="drive-kopron" id="driveKoPron"></div>
+          <div class="drive-ko" id="driveKo"></div>
+        </div>
+
         <div class="drive-ex" id="driveExBox" style="display:none;">
           <div class="zh" id="driveExZh" style="font-size:17px; font-weight:800;"></div>
           <div id="driveExPy" style="font-size:12.5px; color:var(--text-sub); margin-top:2px;"></div>
           <div id="driveExKo" style="font-size:13.5px; font-weight:700; margin-top:2px;"></div>
         </div>
+
+        <div class="tip-callout" id="driveTipBox" style="display:none;">
+          <div class="tip-callout-title" id="driveTipTitle">💡 실전 · 기억 팁</div>
+          <div class="tip-callout-body" id="driveTipBody"></div>
+        </div>
+
+        <div class="drive-next-preview" id="driveNextPreview" style="display:none;"></div>
 
         <div class="drive-controls">
           <button class="drive-btn" id="btnDrivePrev" title="이전">⏮</button>
@@ -260,14 +287,15 @@
 
       <div class="section-label">
         <span id="driveListTitle">재생 목록</span>
-        <span style="font-size:11.5px;">항목 터치 시 해당 위치부터 재생</span>
+        <button class="mini-btn" id="btnToggleDriveList" type="button">목록 접기 ▴</button>
       </div>
-      <div id="drivePlaylist"></div>
+      <div id="drivePlaylist" class="drive-playlist-box"></div>
     </main>
 
     <!-- ==================== TAB 4: SHANGHAI SPEAKING & GRAMMAR ==================== -->
     <main id="tab-grammar" class="tab-view">
-      <div class="seg-group" id="segGrammarSub" style="width:100%; display:grid; grid-template-columns:1.25fr 1fr 1fr; margin-bottom:12px;">
+      <div class="seg-group" id="segGrammarSub"
+        style="width:100%; display:grid; grid-template-columns:1.25fr 1fr 1fr; margin-bottom:12px;">
         <button class="seg-btn active" data-sub="shanghai">🏙️ 상하이 회화</button>
         <button class="seg-btn" data-sub="conj">접속사 24</button>
         <button class="seg-btn" data-sub="grammar">문법 46</button>
@@ -275,8 +303,9 @@
 
       <div id="subShanghaiView">
         <div class="chip-row" id="shanghaiAreaChips">
-          <button class="chip active" data-area="all">전체 (200문장)</button>
-          <button class="chip" data-area="사무실">🏢 사무실 · 업무 (80)</button>
+          <button class="chip active" data-area="all">전체 (280)</button>
+          <button class="chip" data-area="은행IT">🏦 은행 IT 부장 (80)</button>
+          <button class="chip" data-area="사무실">🏢 사무실 공통 (80)</button>
           <button class="chip" data-area="일상">🍜 상하이 일상 (120)</button>
         </div>
 
@@ -290,8 +319,10 @@
         </div>
 
         <div class="quick-row" style="margin-bottom:12px;">
-          <button class="btn-primary" id="btnShanghaiSpeakQuiz" style="min-height:44px; font-size:13.5px; padding:10px;">🗣️ 이 상황 말하기 세트</button>
-          <button class="btn-secondary" id="btnShanghaiDriveCat" style="min-height:44px; font-size:13.5px; padding:10px;">🚗 이 상황 차에서 듣기</button>
+          <button class="btn-primary" id="btnShanghaiSpeakQuiz"
+            style="min-height:44px; font-size:13.5px; padding:10px;">🗣️ 이 상황 말하기 세트</button>
+          <button class="btn-secondary" id="btnShanghaiDriveCat"
+            style="min-height:44px; font-size:13.5px; padding:10px;">🚗 이 상황 차에서 듣기</button>
         </div>
 
         <div id="shanghaiList"></div>
@@ -319,7 +350,8 @@
 
     <!-- ==================== TAB 5: CONFUSABLE HANZI & RADICALS ==================== -->
     <main id="tab-hanzi" class="tab-view">
-      <div class="seg-group" id="segHanziSub" style="width:100%; display:grid; grid-template-columns:1fr 1fr; margin-bottom:12px;">
+      <div class="seg-group" id="segHanziSub"
+        style="width:100%; display:grid; grid-template-columns:1fr 1fr; margin-bottom:12px;">
         <button class="seg-btn active" data-sub="confusable">헷갈림 한자 20그룹</button>
         <button class="seg-btn" data-sub="radical">부수 단어장 101</button>
       </div>
@@ -380,4 +412,5 @@
   <script src="./js/word-core.js"></script>
   <script src="./js/app.js"></script>
 </body>
+
 </html>

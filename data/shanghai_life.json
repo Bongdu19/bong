@@ -1,5 +1,761 @@
 [
   {
+    "area": "은행IT",
+    "category": "11. 은행 IT 부장 · 팀 운영 & 지시·보고",
+    "desc": "중국 지점 IT 총괄 부장(部长)으로서 팀원에게 지시·격려하고, 행장님·본점과 소통하는 실전 문장",
+    "icon": "🏦",
+    "id": "bank_it_team",
+    "sentences": [
+      {
+        "grammarTag": "是…的 / 负责",
+        "hanzi": "大家好，我是新来的部长，负责分行的IT工作。",
+        "id": "bank_it_team-01",
+        "koPron": "따자 하오, 워 스 신 라이 더 부장, 푸저 펀항 더 아이티 공쭤.",
+        "korean": "안녕하세요, 새로 온 부장입니다. 지점의 IT 업무를 담당합니다.",
+        "pinyin": "Dàjiā hǎo, wǒ shì xīn lái de bùzhǎng, fùzé fēnháng de IT gōngzuò.",
+        "tip": "分行(fēnháng)은 '지점(분행)', 部长(bùzhǎng)은 '부장'을 뜻하며, 负责(fùzé) 뒤에 담당 업무를 붙여 인사할 수 있습니다."
+      },
+      {
+        "grammarTag": "先 + 동사 + 一下",
+        "hanzi": "我们先看一下，这周有什么重要的工作。",
+        "id": "bank_it_team-02",
+        "koPron": "워먼 셴 칸 이샤, 저 저우 여우 선머 종야오 더 공쭤.",
+        "korean": "이번 주에 어떤 중요한 업무가 있는지 먼저 살펴봅시다.",
+        "pinyin": "Wǒmen xiān kàn yíxià, zhè zhōu yǒu shénme zhòngyào de gōngzuò.",
+        "tip": "先看一下는 '먼저 좀 보자'라는 부드러운 지시 표현으로, 这周(이번 주)를 今天(오늘)으로 바꾸어 매일 아침 회의에 쓸 수 있습니다."
+      },
+      {
+        "grammarTag": "先…再…",
+        "hanzi": "请先处理这件事，再做别的工作吧。",
+        "id": "bank_it_team-03",
+        "koPron": "칭 셴 추리 저 젠 스, 짜이 쭤 비에더 공쭤 바.",
+        "korean": "이 일부터 먼저 처리하고, 다른 업무를 하세요.",
+        "pinyin": "Qǐng xiān chǔlǐ zhè jiàn shì, zài zuò biéde gōngzuò ba.",
+        "tip": "处理(chǔlǐ)는 '처리하다'라는 실무 필수 동사이며, 先~再…(먼저 ~하고 나서 …하다) 구문으로 업무 우선순위를 명확히 지시할 수 있습니다."
+      },
+      {
+        "grammarTag": "把 + 목적어 + 동사",
+        "hanzi": "请把现在的情况跟我汇报一下。",
+        "id": "bank_it_team-04",
+        "koPron": "칭 바 센자이 더 칭쾅 건 워 후이바오 이샤.",
+        "korean": "지금 진행 상황을 저에게 보고해 주세요.",
+        "pinyin": "Qǐng bǎ xiànzài de qíngkuàng gēn wǒ huìbào yíxià.",
+        "tip": "情况(qíngkuàng, 상황)과 汇报(huìbào, 보고하다)를 결합한 표현으로, 情况 대신 进度(jìndù, 진도)를 넣어도 자연스럽습니다."
+      },
+      {
+        "grammarTag": "如果…就…",
+        "hanzi": "如果系统出问题，就马上联系我。",
+        "id": "bank_it_team-05",
+        "koPron": "루궈 시통 추 원티, 지우 마상 렌시 워.",
+        "korean": "시스템에 문제가 생기면 바로 나한테 연락하세요.",
+        "pinyin": "Rúguǒ xìtǒng chū wèntí, jiù mǎshàng liánxì wǒ.",
+        "tip": "系统(xìtǒng)은 '시스템', 出问题는 '문제가 발생하다'라는 뜻이며, 系统 대신 网络(네트워크)를 넣어 응용할 수 있습니다."
+      },
+      {
+        "grammarTag": "能不能…",
+        "hanzi": "服务器有故障吗？能不能马上查一下？",
+        "id": "bank_it_team-06",
+        "koPron": "푸우치 여우 구장 마? 넝 부 넝 마상 차 이샤?",
+        "korean": "서버에 장애가 있나요? 바로 확인해 볼 수 있나요?",
+        "pinyin": "Fúwùqì yǒu gùzhàng ma? Néng bu néng mǎshàng chá yíxià?",
+        "tip": "服务器(fúwùqì)는 '서버', 故障(gùzhàng)은 '장애/고장'을 의미하며, 查一下는 '확인/조사해 보다'라는 뜻입니다."
+      },
+      {
+        "grammarTag": "越…越…",
+        "hanzi": "这个问题很重要，越快解决越好。",
+        "id": "bank_it_team-07",
+        "koPron": "저거 원티 헌 종야오, 위에 콰이 제줴 위에 하오.",
+        "korean": "이 문제는 매우 중요하니, 빠를수록 좋습니다.",
+        "pinyin": "Zhège wèntí hěn zhòngyào, yuè kuài jiějué yuè hǎo.",
+        "tip": "解决(jiějué)는 '해결하다'이며, 越快越好(yuè kuài yuè hǎo)는 '빠를수록 좋다'라는 긴급 지시 표현입니다."
+      },
+      {
+        "grammarTag": "已经…了",
+        "hanzi": "已经做好备份了吗？还要再测试一次。",
+        "id": "bank_it_team-08",
+        "koPron": "이징 쭤하오 베이펀 러 마? 하이 야오 짜이 처스 이 츠.",
+        "korean": "백업은 이미 다 했나요? 한 번 더 테스트해야 합니다.",
+        "pinyin": "Yǐjīng zuòhǎo bèifèn le ma? Hái yào zài cèshì yí cì.",
+        "tip": "备份(bèifèn)은 '백업', 测试(cèshì)는 '테스트'를 뜻하며, 做好는 '미리 잘 마쳐 두다'라는 완료 표현입니다."
+      },
+      {
+        "grammarTag": "再 + 동사 + 一下",
+        "hanzi": "安全非常重要，请再检查一下权限。",
+        "id": "bank_it_team-09",
+        "koPron": "안취안 페이창 종야오, 칭 짜이 젠차 이샤 취안셴.",
+        "korean": "보안이 매우 중요하니, 권한을 다시 한번 점검해 주세요.",
+        "pinyin": "Ānquán fēicháng zhòngyào, qǐng zài jiǎnchá yíxià quánxiàn.",
+        "tip": "安全(ānquán)은 금융권의 '보안/안전', 权限(quánxiàn)은 '접근 권한'을 의미하며, 检查(jiǎnchá)는 '점검하다'입니다."
+      },
+      {
+        "grammarTag": "麻烦您… / 跟 + 대상 + 동사",
+        "hanzi": "麻烦您今天跟供应商联系一下，好吗？",
+        "id": "bank_it_team-10",
+        "koPron": "마판 닌 진톈 건 공잉상 렌시 이샤, 하오 마?",
+        "korean": "번거로우시겠지만 오늘 벤더(공급업체)와 연락 좀 부탁드립니다, 괜찮을까요?",
+        "pinyin": "Máfan nín jīntiān gēn gōngyìngshāng liánxì yíxià, hǎo ma?",
+        "tip": "供应商(gōngyìngshāng)은 'IT 벤더(공급업체)'를 뜻하며, 외부 업체나 타 부서 담당자에게 정중히 요청할 때 麻烦您을 씁니다."
+      },
+      {
+        "grammarTag": "…没问题吧？",
+        "hanzi": "营业厅的网络没问题吧？需要帮忙就说。",
+        "id": "bank_it_team-11",
+        "koPron": "잉예팅 더 왕뤄 메이 원티 바? 쉬야오 방망 지우 숴.",
+        "korean": "영업점 네트워크는 문제없죠? 도움이 필요하면 말씀하세요.",
+        "pinyin": "Yíngyètīng de wǎngluò méi wèntí ba? Xūyào bāngmáng jiù shuō.",
+        "tip": "营业厅(yíngyètīng)은 고객을 응대하는 '은행 영업점', 网络(wǎngluò)는 '네트워크'를 가리킵니다."
+      },
+      {
+        "grammarTag": "向 + 대상 + 동사",
+        "hanzi": "行长，今天的情况我马上向您汇报。",
+        "id": "bank_it_team-12",
+        "koPron": "항장, 진톈 더 칭쾅 워 마상 샹 닌 후이바오.",
+        "korean": "행장님, 오늘 상황은 제가 바로 보고드리겠습니다.",
+        "pinyin": "Hángzhǎng, jīntiān de qíngkuàng wǒ mǎshàng xiàng nín huìbào.",
+        "tip": "行长(hángzhǎng)은 '은행장/지점장'으로 'háng'이라 읽으며, 윗분께 보고할 때는 您과 向~汇报를 사용합니다."
+      },
+      {
+        "grammarTag": "先…再…",
+        "hanzi": "这件事我先跟总行确认一下，再决定。",
+        "id": "bank_it_team-13",
+        "koPron": "저 젠 스 워 셴 건 종항 취에런 이샤, 짜이 줴딩.",
+        "korean": "이 일은 제가 먼저 본점과 확인한 뒤에 결정하겠습니다.",
+        "pinyin": "Zhè jiàn shì wǒ xiān gēn zǒngháng quèrèn yíxià, zài juédìng.",
+        "tip": "总行(zǒngháng)은 한국 '본점'을 뜻하며, 确认(quèrèn, 확인하다)과 决定(juédìng, 결정하다)은 본점 조율 시 자주 쓰입니다."
+      },
+      {
+        "grammarTag": "已经…了",
+        "hanzi": "总行已经同意了，我们可以开始做了。",
+        "id": "bank_it_team-14",
+        "koPron": "종항 이징 통이 러, 워먼 커이 카이스 쭤 러.",
+        "korean": "본점에서 이미 승인했으니, 우리도 작업을 시작할 수 있습니다.",
+        "pinyin": "Zǒngháng yǐjīng tóngyì le, wǒmen kěyǐ kāishǐ zuò le.",
+        "tip": "同意(tóngyì)는 '동의/승인하다'라는 뜻으로, 본점 승인 후 팀원에게 작업 착수 신호를 줄 때 바로 쓸 수 있습니다."
+      },
+      {
+        "grammarTag": "把 + 목적어 + 동사 + 好",
+        "hanzi": "请把会议资料整理好，用微信发给我。",
+        "id": "bank_it_team-15",
+        "koPron": "칭 바 후이이 즈랴오 정리 하오, 용 웨이신 파 게이 워.",
+        "korean": "회의 자료를 정리해서 제 위챗으로 보내 주세요.",
+        "pinyin": "Qǐng bǎ huìyì zīliào zhěnglǐ hǎo, yòng Wēixìn fā gěi wǒ.",
+        "tip": "整理好(zhěnglǐ hǎo)는 '깔끔히 정리하다'라는 뜻이며, 微信(위챗) 대신 邮件(yòujiàn, 이메일)을 넣어 바꿔 쓸 수 있습니다."
+      },
+      {
+        "grammarTag": "请 + 대상 + 동사 + 一下",
+        "hanzi": "明天上午十点开会，请大家准备一下。",
+        "id": "bank_it_team-16",
+        "koPron": "밍톈 상우 스 덴 카이후이, 칭 따자 준베이 이샤.",
+        "korean": "내일 오전 10시에 회의하니, 모두 준비해 주세요.",
+        "pinyin": "Míngtiān shàngwǔ shí diǎn kāihuì, qǐng dàjiā zhǔnbèi yíxià.",
+        "tip": "开会(kāihuì)는 '회의하다', 准备(zhǔnbèi)는 '준비하다'로, 앞의 시간 표현만 바꾸어 정기 회의 소집에 활용할 수 있습니다."
+      },
+      {
+        "grammarTag": "什么时候能…",
+        "hanzi": "请问，这次测试什么时候能完成？",
+        "id": "bank_it_team-17",
+        "koPron": "칭원, 저 츠 처스 선머 스허우 넝 완성?",
+        "korean": "이번 테스트는 언제쯤 끝날 수 있을까요?",
+        "pinyin": "Qǐngwèn, zhè cì cèshì shénme shíhou néng wánchéng?",
+        "tip": "完成(wánchéng)은 '완료하다'라는 뜻이며, 测试 대신 更新(gēngxīn, 업데이트)이나 备份(백업)을 넣어 일정을 물을 수 있습니다."
+      },
+      {
+        "grammarTag": "…辛苦了 / …吧",
+        "hanzi": "今天大家加班辛苦了，早点回去休息吧。",
+        "id": "bank_it_team-18",
+        "koPron": "진톈 따자 자반 신쿠 러, 자오덴 후이취 슈시 바.",
+        "korean": "오늘 다들 야근하느라 수고 많았어요. 일찍 들어가서 쉬세요.",
+        "pinyin": "Jīntiān dàjiā jiābān xīnkǔ le, zǎodiǎn huíqù xiūxi ba.",
+        "tip": "加班(jiābān)은 '야근하다', 辛苦了(xīnkǔ le)는 '수고했다'라는 중국 직장 리더의 대표적인 격려 인사입니다."
+      },
+      {
+        "grammarTag": "동사 + 得 + 很好",
+        "hanzi": "这件事你处理得很好，谢谢你！",
+        "id": "bank_it_team-19",
+        "koPron": "저 젠 스 니 추리 더 헌 하오, 셰셰 니!",
+        "korean": "이 일은 자네가 아주 잘 처리했어, 고마워!",
+        "pinyin": "Zhè jiàn shì nǐ chǔlǐ de hěn hǎo, xièxie nǐ!",
+        "tip": "동사 뒤에 得很好를 붙이면 '~를 아주 잘했다'는 칭찬이 되며, 팀 전체를 칭찬할 때는 你 대신 大家를 씁니다."
+      },
+      {
+        "grammarTag": "有什么…马上…",
+        "hanzi": "大家有什么困难，马上找我，我们一起解决。",
+        "id": "bank_it_team-20",
+        "koPron": "따자 여우 선머 쿤난, 마상 자오 워, 워먼 이치 제줴.",
+        "korean": "어려움이 있으면 바로 저를 찾아오세요, 우리가 함께 해결합시다.",
+        "pinyin": "Dàjiā yǒu shénme kùnnan, mǎshàng zhǎo wǒ, wǒmen yìqǐ jiějué.",
+        "tip": "困难(kùnnan)은 '어려움/애로사항'을 뜻하며, 一起解决(함께 해결하자)로 마무리해 팀원들에게 든든한 리더의 신뢰를 줄 수 있습니다."
+      }
+    ]
+  },
+  {
+    "area": "은행IT",
+    "category": "12. 시스템·네트워크 장애 대응 & 긴급 복구",
+    "desc": "영업점 단말기·서버·네트워크 장애 발생 시 침착하게 상황을 파악하고 복구를 지휘하는 필수 표현",
+    "icon": "🚨",
+    "id": "bank_it_incident",
+    "sentences": [
+      {
+        "grammarTag": "是 + 의문사 + 了",
+        "hanzi": "请问，是哪个分行出了问题？",
+        "id": "bank_it_incident-01",
+        "koPron": "칭원, 스 나거 펀항 추러 원티?",
+        "korean": "실례지만, 어느 분행(지점)에서 문제가 생긴 건가요?",
+        "pinyin": "Qǐngwèn, shì nǎge fēnháng chūle wèntí?",
+        "tip": "分行(펀항)은 지역 분행을 뜻하며, 개별 영업점 창구는 网点(왕뎬)이나 营业厅(잉예팅)으로 바꿔 말할 수 있습니다."
+      },
+      {
+        "grammarTag": "先 + 동사 + 一下",
+        "hanzi": "请先查一下，是哪个系统出故障了？",
+        "id": "bank_it_incident-02",
+        "koPron": "칭 셴 차 이샤, 스 나거 시통 추 구장 러?",
+        "korean": "먼저 어느 시스템에 장애가 난 건지 확인해 보세요.",
+        "pinyin": "Qǐng xiān chá yíxià, shì nǎge xìtǒng chū gùzhàng le?",
+        "tip": "系统(시통, 시스템)과 故障(구장, 장애)을 조합한 '出故障(장애가 나다)'은 장애 보고 시 가장 자주 쓰는 표현입니다."
+      },
+      {
+        "grammarTag": "…吗？ (의문문)",
+        "hanzi": "现在影响客户办业务吗？",
+        "id": "bank_it_incident-03",
+        "koPron": "셴짜이 잉샹 커후 반 예우 마?",
+        "korean": "지금 고객 업무 처리에 영향이 있나요?",
+        "pinyin": "Xiànzài yǐngxiǎng kèhù bàn yèwù ma?",
+        "tip": "办业务(반 예우)는 '업무를 처리하다'라는 뜻으로, 고객 영향 여부를 물을 때 '对客户有影响吗？'라고 말해도 좋습니다."
+      },
+      {
+        "grammarTag": "还 + 能 + 동사 + 吗",
+        "hanzi": "营业厅的终端设备还能用吗？",
+        "id": "bank_it_incident-04",
+        "koPron": "잉예팅 더 중돤 서베이 하이 넝 융 마?",
+        "korean": "영업점 단말기는 아직 사용할 수 있나요?",
+        "pinyin": "Yíngyètīng de zhōngduān shèbèi hái néng yòng ma?",
+        "tip": "终端设备(중돤 서베이)는 영업점 단말기를 뜻하며, 상황에 따라 柜台电脑(창구 PC) 등으로 바꿔 쓸 수 있습니다."
+      },
+      {
+        "grammarTag": "从…开始 / 是…的",
+        "hanzi": "系统是从几点开始不能用的？",
+        "id": "bank_it_incident-05",
+        "koPron": "시통 스 충 지뎬 카이스 부 넝 융 더?",
+        "korean": "시스템이 몇 시부터 안 되기 시작한 건가요?",
+        "pinyin": "Xìtǒng shì cóng jǐ diǎn kāishǐ bù néng yòng de?",
+        "tip": "'从 + 시간 + 开始'는 장애 발생 시점을 특정할 때 쓰는 필수 패턴이며, 几点(몇 시) 대신 什么时候(언제)를 넣을 수 있습니다."
+      },
+      {
+        "grammarTag": "越…越…",
+        "hanzi": "大家快找一下原因，越快越好。",
+        "id": "bank_it_incident-06",
+        "koPron": "다자 콰이 자오 이샤 위안인, 위에 콰이 위에 하오.",
+        "korean": "모두 빨리 원인을 찾아보세요, 빠를수록 좋습니다.",
+        "pinyin": "Dàjiā kuài zhǎo yíxià yuányīn, yuè kuài yuè hǎo.",
+        "tip": "原因(위안인, 원인)을 파악할 때는 找原因(원인을 찾다) 또는 查原因(원인을 조사하다)으로 지시할 수 있습니다."
+      },
+      {
+        "grammarTag": "是 A 还是 B",
+        "hanzi": "先看看是网络问题还是服务器问题。",
+        "id": "bank_it_incident-07",
+        "koPron": "셴 칸칸 스 왕뤄 원티 하이스 푸우치 원티.",
+        "korean": "먼저 네트워크 문제인지 서버 문제인지 살펴보세요.",
+        "pinyin": "Xiān kànkan shì wǎngluò wèntí háishi fúwùqì wèntí.",
+        "tip": "网络(왕뤄, 네트워크)와 服务器(푸우치, 서버)는 장애 원인을 좁혀갈 때 '还是(아니면)'와 함께 쓰기 좋은 핵심 단어입니다."
+      },
+      {
+        "grammarTag": "先…再… / …吧",
+        "hanzi": "我们先恢复系统，再找原因吧。",
+        "id": "bank_it_incident-08",
+        "koPron": "워먼 셴 후이푸 시통, 짜이 자오 위안인 바.",
+        "korean": "우리 일단 먼저 시스템부터 복구하고, 원인을 찾읍시다.",
+        "pinyin": "Wǒmen xiān huīfù xìtǒng, zài zhǎo yuányīn ba.",
+        "tip": "恢复(후이푸)는 '복구하다'라는 뜻으로, 긴급 장애 시 선 복구 후 원인 파악을 지시할 때 가장 유용한 표현입니다."
+      },
+      {
+        "grammarTag": "如果…就…",
+        "hanzi": "如果不行，就先用备份系统吧。",
+        "id": "bank_it_incident-09",
+        "koPron": "루궈 부 싱, 지우 셴 융 베이펀 시통 바.",
+        "korean": "만약 안 되면, 일단 백업 시스템을 먼저 씁시다.",
+        "pinyin": "Rúguǒ bù xíng, jiù xiān yòng bèifèn xìtǒng ba.",
+        "tip": "备份(베이펀)은 '백업'을 뜻하며, 비상 전환이 필요할 때 备份服务器(백업 서버)나 备份数据(백업 데이터)로 응용할 수 있습니다."
+      },
+      {
+        "grammarTag": "把 + 목적어 + 再 + 동사",
+        "hanzi": "请把服务器和网络状态再检查一下。",
+        "id": "bank_it_incident-10",
+        "koPron": "칭 바 푸우치 허 왕뤄 좡타이 짜이 젠차 이샤.",
+        "korean": "서버와 네트워크 상태를 다시 한번 점검해 주세요.",
+        "pinyin": "Qǐng bǎ fúwùqì hé wǎngluò zhuàngtài zài jiǎnchá yíxià.",
+        "tip": "状态(좡타이, 상태)와 检查(젠차, 점검하다)는 복구 전후로 시스템 정상 여부를 재확인할 때 자주 쓰는 표현입니다."
+      },
+      {
+        "grammarTag": "麻烦您 + 동사 / 请",
+        "hanzi": "麻烦您马上联系供应商，请他们支持。",
+        "id": "bank_it_incident-11",
+        "koPron": "마판 닌 마상 롄시 궁잉상, 칭 타먼 즈츠.",
+        "korean": "번거로우시겠지만 지금 바로 벤더(공급사)에 연락해 지원을 요청해 주세요.",
+        "pinyin": "Máfan nín mǎshàng liánxì gōngyìngshāng, qǐng tāmen zhīchí.",
+        "tip": "供应商(궁잉상)은 IT 벤더·공급업체를 뜻하며, 외부 파트너나 상급자에게 요청할 때는 '麻烦您(번거로우시겠지만)'으로 격식을 갖춥니다."
+      },
+      {
+        "grammarTag": "大概 + 要 + 多长时间",
+        "hanzi": "恢复系统大概要多长时间？",
+        "id": "bank_it_incident-12",
+        "koPron": "후이푸 시통 다가이 야오 둬 창 스젠?",
+        "korean": "시스템을 복구하는 데 대략 시간이 얼마나 걸릴까요?",
+        "pinyin": "Huīfù xìtǒng dàgài yào duō cháng shíjiān?",
+        "tip": "多长时间(둬 창 스젠)은 예상 소요 시간을 묻는 핵심 구문으로, 끝에 能好를 붙여 '要多长时间能好？'로도 말합니다."
+      },
+      {
+        "grammarTag": "能不能 + 동사",
+        "hanzi": "半个小时以内能不能恢复正常？",
+        "id": "bank_it_incident-13",
+        "koPron": "반 거 샤오스 이네이 넝 부 넝 후이푸 정창?",
+        "korean": "30분 이내에 정상으로 복구할 수 있을까요?",
+        "pinyin": "Bàn ge xiǎoshí yǐnèi néng bu néng huīfù zhèngcháng?",
+        "tip": "半个小时(반 거 샤오스)는 '30분'을 뜻하며, 恢复正常(정상으로 복구되다)은 목표 복구 시간을 확인하고 조율할 때 자주 씁니다."
+      },
+      {
+        "grammarTag": "동사 + 好了 + 以后",
+        "hanzi": "恢复好了以后，请马上告诉我。",
+        "id": "bank_it_incident-14",
+        "koPron": "후이푸 하오 러 이후, 칭 마상 가오수 워.",
+        "korean": "복구가 다 되면, 바로 저에게 알려 주세요.",
+        "pinyin": "Huīfù hǎo le yǐhòu, qǐng mǎshàng gàosu wǒ.",
+        "tip": "동사 뒤에 결과보어 '好(하오)'를 붙인 恢复好了는 '복구가 완전히 끝났다'는 뜻으로, 완료 즉시 보고를 받을 때 씁니다."
+      },
+      {
+        "grammarTag": "已经…了 / 正在…",
+        "hanzi": "系统已经恢复好了，我们正在测试。",
+        "id": "bank_it_incident-15",
+        "koPron": "시통 이징 후이푸 하오 러, 워먼 정짜이 처스.",
+        "korean": "시스템은 이미 복구 완료되었고, 지금 테스트 중입니다.",
+        "pinyin": "Xìtǒng yǐjīng huīfù hǎo le, wǒmen zhèngzài cèshì.",
+        "tip": "测试(처스)는 '테스트'를 뜻하며, 행장님께 중간 상황을 보고할 때 已经恢复好了와 正在测试를 함께 쓰면 명확합니다."
+      },
+      {
+        "grammarTag": "给 + 대상 + 동사",
+        "hanzi": "请先给各网点发个紧急通知。",
+        "id": "bank_it_incident-16",
+        "koPron": "칭 셴 게이 거 왕뎬 파 거 진지 통즈.",
+        "korean": "먼저 각 영업점에 긴급 공지를 보내 주세요.",
+        "pinyin": "Qǐng xiān gěi gè wǎngdiǎn fā ge jǐnjí tōngzhī.",
+        "tip": "网点(왕뎬)은 각 영업점을 뜻하고 紧急通知(진지 통즈)는 '긴급 공지'를 뜻해, 장애 발생 시 현장 안내 지시에 유용합니다."
+      },
+      {
+        "grammarTag": "向 + 대상 + 동사",
+        "hanzi": "我现在向总行和行长汇报一下。",
+        "id": "bank_it_incident-17",
+        "koPron": "워 셴짜이 샹 중항 허 항장 후이바오 이샤.",
+        "korean": "제가 지금 본점과 행장님께 보고드리겠습니다.",
+        "pinyin": "Wǒ xiànzài xiàng Zǒngháng hé hángzhǎng huìbào yíxià.",
+        "tip": "总行(중항)은 한국 본점(본사), 行长(항장)은 행장님을 뜻하며, 汇报(후이바오)는 상부에 공식 보고할 때 쓰는 비즈니스 동사입니다."
+      },
+      {
+        "grammarTag": "还 + 要 + 동사 + 一下",
+        "hanzi": "还要检查一下安全和权限问题。",
+        "id": "bank_it_incident-18",
+        "koPron": "하이 야오 젠차 이샤 안취안 허 취안셴 원티.",
+        "korean": "보안과 권한 문제도 한번 점검해야 합니다.",
+        "pinyin": "Hái yào jiǎnchá yíxià ānquán hé quánxiàn wèntí.",
+        "tip": "安全(안취안, 보안)과 权限(취안셴, 권한)은 금융권 IT 장애 복구 시 이상 접근이나 권한 오류가 없는지 확인할 때 필수 용어입니다."
+      },
+      {
+        "grammarTag": "等…了 / 把 + 목적어 + 동사",
+        "hanzi": "等恢复了，请把原因报告整理一下。",
+        "id": "bank_it_incident-19",
+        "koPron": "덩 후이푸 러, 칭 바 위안인 바오가오 정리 이샤.",
+        "korean": "복구가 끝나면, 원인 보고서를 정리해 주세요.",
+        "pinyin": "Děng huīfù le, qǐng bǎ yuányīn bàogào zhěnglǐ yíxià.",
+        "tip": "报告(바오가오, 보고서)와 整理(정리, 정리하다)를 사용해 장애 종료 후 사후 원인 보고서 작성을 지시할 때 씁니다."
+      },
+      {
+        "grammarTag": "再 + 동사 + 一下",
+        "hanzi": "请再整理一下预防措施，大家辛苦了！",
+        "id": "bank_it_incident-20",
+        "koPron": "칭 짜이 정리 이샤 위팡 춰스, 다자 신쿠 러!",
+        "korean": "재발 방지 대책도 정리해 주세요, 모두 수고 많았습니다!",
+        "pinyin": "Qǐng zài zhěnglǐ yíxià yùfáng cuòshī, dàjiā xīnkǔ le!",
+        "tip": "预防措施(위팡 춰스)는 '재발 방지 대책'을 뜻하며, 대응을 마무리할 때 '大家辛苦了(모두 수고했습니다)'로 팀원을 격려할 수 있습니다."
+      }
+    ]
+  },
+  {
+    "area": "은행IT",
+    "category": "13. 보안·권한 승인·감사 & 본점(总行) 조율",
+    "desc": "은행 IT의 핵심인 정보보안, 권한 결재, 백업·점검, 감사 자료 및 한국 본점과의 협업 표현",
+    "icon": "🔐",
+    "id": "bank_it_security",
+    "sentences": [
+      {
+        "grammarTag": "最 + 형용사 + 的",
+        "hanzi": "在银行，信息安全是最重要的。",
+        "id": "bank_it_security-01",
+        "koPron": "짜이 인항, 신시 안취안 스 쭈이 쫑야오 더.",
+        "korean": "은행에서는 정보보안이 가장 중요합니다.",
+        "pinyin": "Zài yínháng, xìnxī ānquán shì zuì zhòngyào de.",
+        "tip": "信息安全(xìnxī ānquán)은 '정보보안'이라는 뜻으로, 팀 조회나 보안 교육 시작 멘트로 쓰기 좋습니다."
+      },
+      {
+        "grammarTag": "不能… + 请…",
+        "hanzi": "安全问题不能随便，请认真检查。",
+        "id": "bank_it_security-02",
+        "koPron": "안취안 원티 부 넝 쑤이비엔, 칭 런전 지엔차.",
+        "korean": "보안 문제는 대충 넘기면 안 되니 꼼꼼히 점검해 주세요.",
+        "pinyin": "Ānquán wèntí bù néng suíbiàn, qǐng rènzhēn jiǎnchá.",
+        "tip": "随便(suíbiàn, 대충/아무렇게나)에 不能을 붙여 단호하게 강조하고, 认真检查(성실히 점검하다)로 지시하는 표현입니다."
+      },
+      {
+        "grammarTag": "必须 + 按 + 명사",
+        "hanzi": "这件事我们必须按规定处理。",
+        "id": "bank_it_security-03",
+        "koPron": "쩌 지엔 스 워먼 비쉬 안 꾸이딩 추리.",
+        "korean": "이 일은 반드시 규정대로 처리해야 합니다.",
+        "pinyin": "Zhè jiàn shì wǒmen bìxū àn guīdìng chǔlǐ.",
+        "tip": "按规定(àn guīdìng)은 '규정대로'라는 뜻이며, 处理(처리하다) 대신 办(하다)를 써도 자연스럽습니다."
+      },
+      {
+        "grammarTag": "我来 + 동사",
+        "hanzi": "这个账号的权限申请，我来批准。",
+        "id": "bank_it_security-04",
+        "koPron": "쩌거 짱하오 더 취안시엔 선칭, 워 라이 피준.",
+        "korean": "이 계정의 권한 신청은 제가 승인할게요.",
+        "pinyin": "Zhège zhànghào de quánxiàn shēnqǐng, wǒ lái pīzhǔn.",
+        "tip": "账号(계정), 权限(권한), 批准(승인하다)은 결재 핵심어이며, 我来…는 '내가 ~하겠다'는 리더의 결단 표현입니다."
+      },
+      {
+        "grammarTag": "马上 + 동사",
+        "hanzi": "不需要的权限，请马上取消。",
+        "id": "bank_it_security-05",
+        "koPron": "부 쉬야오 더 취안시엔, 칭 마상 취샤오.",
+        "korean": "필요 없는 권한은 바로 취소(회수)해 주세요.",
+        "pinyin": "Bù xūyào de quánxiàn, qǐng mǎshàng qǔxiāo.",
+        "tip": "权限(권한)을 회수할 때는 取消(qǔxiāo, 취소하다)를 쓰며, 账号(계정)를 닫을 때는 关掉(끄다/닫다)를 씁니다."
+      },
+      {
+        "grammarTag": "不要 + 동사",
+        "hanzi": "工作电脑上不要用个人U盘。",
+        "id": "bank_it_security-06",
+        "koPron": "꽁쭈어 디엔나오 상 부야오 용 거런 유판.",
+        "korean": "업무용 컴퓨터에서는 개인 USB를 사용하지 마세요.",
+        "pinyin": "Gōngzuò diànnǎo shàng búyào yòng gèrén U pán.",
+        "tip": "U盘(U pán)은 중국에서 USB 메모리를 부르는 일상 용어이며, 보안 안내 시 个人(개인용)을 붙여 금지합니다."
+      },
+      {
+        "grammarTag": "先…再…",
+        "hanzi": "收到外部文件，先检查再打开。",
+        "id": "bank_it_security-07",
+        "koPron": "셔우따오 와이부 원지엔, 시엔 지엔차 짜이 다카이.",
+        "korean": "외부 파일을 받으면 먼저 검사한 다음에 여세요.",
+        "pinyin": "Shōudào wàibù wénjiàn, xiān jiǎnchá zài dǎkāi.",
+        "tip": "文件(wénjiàn)는 '문서'와 '파일'을 모두 뜻하며, 先…再… 패턴으로 '선 점검 후 실행' 순서를 지시합니다."
+      },
+      {
+        "grammarTag": "把 + 목적어 + 동사 + 好",
+        "hanzi": "你把今天的数据都备份好了吗？",
+        "id": "bank_it_security-08",
+        "koPron": "니 바 진티엔 더 슈쥐 떠우 베이펀 하오 러 마?",
+        "korean": "오늘 데이터는 전부 백업해 두었나요?",
+        "pinyin": "Nǐ bǎ jīntiān de shùjù dōu bèifèn hǎo le ma?",
+        "tip": "数据(shùjù)는 '데이터', 备份(bèifèn)은 '백업'이며, 동사 뒤에 好를 붙이면 '완벽히 마쳤다'는 뜻이 됩니다."
+      },
+      {
+        "grammarTag": "已经 + 동사 + 了",
+        "hanzi": "数据已经备份好了，可以开始升级。",
+        "id": "bank_it_security-09",
+        "koPron": "슈쥐 이징 베이펀 하오 러, 커이 카이스 성지.",
+        "korean": "데이터 백업이 이미 끝났으니 업그레이드를 시작해도 됩니다.",
+        "pinyin": "Shùjù yǐjīng bèifèn hǎo le, kěyǐ kāishǐ shēngjí.",
+        "tip": "升级(shēngjí)은 시스템이나 소프트웨어의 '업그레이드/버전업'을 뜻하며, 已经…了로 사전 작업 완료를 확인합니다."
+      },
+      {
+        "grammarTag": "시간 + 有 + 명사",
+        "hanzi": "这周末我们有系统检查和升级。",
+        "id": "bank_it_security-10",
+        "koPron": "쩌 저우모 워먼 여우 시통 지엔차 허 성지.",
+        "korean": "이번 주말에 시스템 점검과 업그레이드가 있습니다.",
+        "pinyin": "Zhè zhōumò wǒmen yǒu xìtǒng jiǎnchá hé shēngjí.",
+        "tip": "系统检查(시스템 점검) 외에 정기 유지보수를 말할 때는 系统维护(xìtǒng wéihù)라는 표현도 자주 씁니다."
+      },
+      {
+        "grammarTag": "麻烦 + 동사",
+        "hanzi": "麻烦提前通知各网点，周末有升级。",
+        "id": "bank_it_security-11",
+        "koPron": "마판 티치엔 통즈 거 왕디엔, 저우모 여우 성지.",
+        "korean": "번거롭겠지만 주말에 업그레이드가 있다고 각 영업점에 미리 알려주세요.",
+        "pinyin": "Máfan tíqián tōngzhī gè wǎngdiǎn, zhōumò yǒu shēngjí.",
+        "tip": "网点(wǎngdiǎn)은 은행의 '영업점/지점 창구'를 뜻하며, 提前(tíqián, 사전에/미리)과 함께 공지 지시에 자주 쓰입니다."
+      },
+      {
+        "grammarTag": "辛苦 + 대상 + 了",
+        "hanzi": "这周末加班辛苦大家了。",
+        "id": "bank_it_security-12",
+        "koPron": "쩌 저우모 지아반 신쿠 따지아 러.",
+        "korean": "이번 주말 특근하느라 다들 수고 많았습니다.",
+        "pinyin": "Zhè zhōumò jiābān xīnkǔ dàjiā le.",
+        "tip": "辛苦了(xīnkǔ le)는 작업 후 부장이 팀원에게 건네는 가장 기본적인 격려 인사로, 大家(여러분)를 넣으면 따뜻해집니다."
+      },
+      {
+        "grammarTag": "越 + 형용사 + 越 + 好",
+        "hanzi": "请提前准备审计资料，越快越好。",
+        "id": "bank_it_security-13",
+        "koPron": "칭 티치엔 준베이 선지 즈랴오, 위에 콰이 위에 하오.",
+        "korean": "감사 자료는 미리 준비해 주세요, 빠를수록 좋습니다.",
+        "pinyin": "Qǐng tíqián zhǔnbèi shěnjì zīliào, yuè kuài yuè hǎo.",
+        "tip": "审计(shěnjì)는 '감사', 资料(zīliào)는 '자료'를 뜻하며, 越快越好(빠를수록 좋다)를 붙이면 긴급도를 부드럽게 전합니다."
+      },
+      {
+        "grammarTag": "把 + 목적어 + 동사 + 好",
+        "hanzi": "下周有审计，请把系统记录整理好。",
+        "id": "bank_it_security-14",
+        "koPron": "시아 저우 여우 선지, 칭 바 시통 지루 정리 하오.",
+        "korean": "다음 주에 감사가 있으니 시스템 기록을 정리해 두세요.",
+        "pinyin": "Xià zhōu yǒu shěnjì, qǐng bǎ xìtǒng jìlù zhěnglǐ hǎo.",
+        "tip": "系统记录(xìtǒng jìlù)는 시스템 로그·이력을 말하며, 감사 대비 시 操作记录(작업 기록)으로 바꿔 쓸 수 있습니다."
+      },
+      {
+        "grammarTag": "如果…就…",
+        "hanzi": "如果发现系统故障，就马上告诉我。",
+        "id": "bank_it_security-15",
+        "koPron": "루구어 파시엔 시통 구장, 지우 마상 까오쑤 워.",
+        "korean": "시스템 장애를 발견하면 바로 저에게 알려주세요.",
+        "pinyin": "Rúguǒ fāxiàn xìtǒng gùzhàng, jiù mǎshàng gàosu wǒ.",
+        "tip": "故障(gùzhàng)은 IT 장애·고장을 뜻하는 필수어이며, '즉시 보고하라'고 할 때 马上告诉我 또는 马上汇报를 씁니다."
+      },
+      {
+        "grammarTag": "跟 + 대상 + 동사 + 吧",
+        "hanzi": "我们跟韩国总行约时间，一起测试吧。",
+        "id": "bank_it_security-16",
+        "koPron": "워먼 건 한구어 종항 위에 스지엔, 이치 처스 바.",
+        "korean": "한국 본점과 시간을 맞춰서 같이 테스트합시다.",
+        "pinyin": "Wǒmen gēn Hánguó zǒngháng yuē shíjiān, yìqǐ cèshì ba.",
+        "tip": "总行(zǒngháng)은 '본점', 分行(fēnháng)은 '지점/분행'이며, 约时间(yuē shíjiān)은 일정·시간을 잡는다는 뜻입니다."
+      },
+      {
+        "grammarTag": "…以后，就…",
+        "hanzi": "总行批准以后，我们就马上进行。",
+        "id": "bank_it_security-17",
+        "koPron": "종항 피준 이허우, 워먼 지우 마상 진싱.",
+        "korean": "본점 승인을 받으면 바로 진행합시다.",
+        "pinyin": "Zǒngháng pīzhǔn yǐhòu, wǒmen jiù mǎshàng jìnxíng.",
+        "tip": "批准以后(pīzhǔn yǐhòu)는 '승인 후'라는 뜻으로, 본점 결재를 기다렸다가 착수할 때 자주 쓰는 표현입니다."
+      },
+      {
+        "grammarTag": "麻烦您… + 能不能…",
+        "hanzi": "麻烦您看一下，今天能不能批准？",
+        "id": "bank_it_security-18",
+        "koPron": "마판 닌 칸 이시아, 진티엔 넝 부 넝 피준?",
+        "korean": "죄송하지만 확인해 보시고, 오늘 승인해 주실 수 있을까요?",
+        "pinyin": "Máfan nín kàn yíxià, jīntiān néng bù néng pīzhǔn?",
+        "tip": "행장님이나 본점 담당자에게 결재를 요청할 때는 您과 麻烦(번거롭지만 부탁드립니다)을 함께 써서 예의를 갖춥니다."
+      },
+      {
+        "grammarTag": "已经 + 全部 + 동사 + 了",
+        "hanzi": "行长，安全检查已经全部完成了。",
+        "id": "bank_it_security-19",
+        "koPron": "항장, 안취안 지엔차 이징 취안부 완청 러.",
+        "korean": "행장님, 보안 점검이 이미 전부 완료되었습니다.",
+        "pinyin": "Hángzhǎng, ānquán jiǎnchá yǐjīng quánbù wánchéng le.",
+        "tip": "行长(hángzhǎng)은 중국 지점의 '행장님' 호칭이며, 완료 보고 시 已经…完成了 형태가 가장 깔끔합니다."
+      },
+      {
+        "grammarTag": "麻烦 + 대상 + 동사",
+        "hanzi": "麻烦供应商配合我们做安全测试。",
+        "id": "bank_it_security-20",
+        "koPron": "마판 꽁잉상 페이허 워먼 쭈어 안취안 처스.",
+        "korean": "벤더사에서 저희와 함께 보안 테스트에 협조해 주시면 감사하겠습니다.",
+        "pinyin": "Máfan gōngyìngshāng pèihé wǒmen zuò ānquán cèshì.",
+        "tip": "供应商(gōngyìngshāng)은 외부 IT 벤더·협력사를 뜻하며, 配合(pèihé)은 '협조하다/맞춰주다'라는 실무 필수어입니다."
+      }
+    ]
+  },
+  {
+    "area": "은행IT",
+    "category": "14. 영업점 협업 & 중국 IT 벤더(供应商) 관리",
+    "desc": "중국 각 지점(分行/支行) 요청 조율과 현지 IT 벤더·유지보수 업체와의 일정·계약 협의 문장",
+    "icon": "🤝",
+    "id": "bank_it_vendor",
+    "sentences": [
+      {
+        "grammarTag": "请问…吗？",
+        "hanzi": "请问各支行的系统现在都正常吗？",
+        "id": "bank_it_vendor-01",
+        "koPron": "칭원 거 즈항 더 시통 시엔짜이 떠우 정창 마?",
+        "korean": "각 지행(영업점)의 시스템은 지금 모두 정상인가요?",
+        "pinyin": "Qǐngwèn gè zhīháng de xìtǒng xiànzài dōu zhèngcháng ma?",
+        "tip": "支行(지행)은 하위 영업점, 分行(분행)은 지역 본부 지점을 뜻하며 회의 시작 시 현황을 확인할 때 유용합니다."
+      },
+      {
+        "grammarTag": "最晚 + 什么时候",
+        "hanzi": "请问你们这个需求最晚什么时候要？",
+        "id": "bank_it_vendor-02",
+        "koPron": "칭원 니먼 저거 쉬치우 쭈이완 선머 스허우 야오?",
+        "korean": "이 요청 건은 늦어도 언제까지 필요하신가요?",
+        "pinyin": "Qǐngwèn nǐmen zhège xūqiú zuìwǎn shénme shíhou yào?",
+        "tip": "需求(업무 요청/요구사항)를 접수할 때 最晚(가장 늦어도)을 넣어 말하면 마감 시한을 명확히 잡을 수 있습니다."
+      },
+      {
+        "grammarTag": "先 + 동사 + 一下",
+        "hanzi": "我先了解一下分行的问题，下午给您回复。",
+        "id": "bank_it_vendor-03",
+        "koPron": "워 시엔 랴오지에 이샤 펀항 더 원티, 샤우 게이 닌 후이푸.",
+        "korean": "제가 먼저 분행의 문제를 파악해 보고, 오후에 회신드리겠습니다.",
+        "pinyin": "Wǒ xiān liǎojiě yíxià fēnháng de wèntí, xiàwǔ gěi nín huífù.",
+        "tip": "了解一下(파악해 보다)와 给您回复(회신드리다)는 영업점이나 임원에게 검토 시간을 확보할 때 자주 쓰입니다."
+      },
+      {
+        "grammarTag": "先…再…",
+        "hanzi": "我们先测试一下，没问题再上线。",
+        "id": "bank_it_vendor-04",
+        "koPron": "워먼 시엔 처스 이샤, 메이 원티 짜이 상시엔.",
+        "korean": "우리가 먼저 테스트를 해보고, 문제없으면 적용(오픈)합시다.",
+        "pinyin": "Wǒmen xiān cèshì yíxià, méi wèntí zài shàngxiàn.",
+        "tip": "测试는 테스트, 上线은 운영 시스템에 실제 적용·오픈하는 것을 뜻하는 중국 IT 실무 필수 표현입니다."
+      },
+      {
+        "grammarTag": "…以后，请马上…",
+        "hanzi": "测试结果出来以后，请马上告诉我。",
+        "id": "bank_it_vendor-05",
+        "koPron": "처스 지에궈 추라이 이후, 칭 마상 까오수 워.",
+        "korean": "테스트 결과가 나오면 바로 저에게 알려주세요.",
+        "pinyin": "Cèshì jiéguǒ chūlái yǐhòu, qǐng mǎshàng gàosu wǒ.",
+        "tip": "测试结果(테스트 결과) 자리에 报价单(견적서)이나 合同(계약서)을 넣어 그대로 응용할 수 있습니다."
+      },
+      {
+        "grammarTag": "什么时候 + 동사",
+        "hanzi": "请问供应商的工程师什么时候到？",
+        "id": "bank_it_vendor-06",
+        "koPron": "칭원 꽁잉상 더 꽁청스 선머 스허우 따오?",
+        "korean": "벤더(공급업체) 엔지니어분은 언제 도착하나요?",
+        "pinyin": "Qǐngwèn gōngyìngshāng de gōngchéngshī shénme shíhou dào?",
+        "tip": "供应商은 IT 벤더·공급업체, 工程师는 엔지니어를 뜻하며 현장 방문 일정을 확인할 때 씁니다."
+      },
+      {
+        "grammarTag": "麻烦你 + 동사 + 一下",
+        "hanzi": "麻烦你联系一下供应商，问清楚原因。",
+        "id": "bank_it_vendor-07",
+        "koPron": "마판 니 리엔시 이샤 꽁잉상, 원 칭추 위안인.",
+        "korean": "수고스럽지만 벤더에 연락해서 원인을 정확히 물어봐 주세요.",
+        "pinyin": "Máfan nǐ liánxì yíxià gōngyìngshāng, wèn qīngchu yuányīn.",
+        "tip": "팀원에게 벤더 확인을 지시할 때 麻烦你…와 결과보어 问清楚(명확히 묻다)를 쓰면 정중하면서도 분명합니다."
+      },
+      {
+        "grammarTag": "不能再…了 / 越…越…",
+        "hanzi": "这个时间不能再晚了，越快越好。",
+        "id": "bank_it_vendor-08",
+        "koPron": "저거 스지엔 뿌 넝 짜이 완 러, 위에 콰이 위에 하오.",
+        "korean": "이 일정은 더 늦어지면 안 됩니다, 빠를수록 좋습니다.",
+        "pinyin": "Zhège shíjiān bù néng zài wǎn le, yuè kuài yuè hǎo.",
+        "tip": "越快越好(빠를수록 좋다)는 벤더나 담당자에게 일정 준수와 신속한 처리를 강조할 때 가장 효과적입니다."
+      },
+      {
+        "grammarTag": "麻烦您 + 再 + 동사 + 一下",
+        "hanzi": "麻烦您再确认一下这份报价。",
+        "id": "bank_it_vendor-09",
+        "koPron": "마판 닌 짜이 취에런 이샤 저 펀 빠오지아.",
+        "korean": "수고스럽지만 이 견적서를 다시 한번 확인해 주세요.",
+        "pinyin": "Máfan nín zài quèrèn yíxià zhè fèn bàojià.",
+        "tip": "报价(견적)를 세는 양사는 份(부/건)를 쓰며, 确认(확인) 대신 检查(검토/점검)로 바꿔 쓸 수도 있습니다."
+      },
+      {
+        "grammarTag": "有点 + 형용사 / 能不能…",
+        "hanzi": "这个价格有点高，能不能再便宜一点？",
+        "id": "bank_it_vendor-10",
+        "koPron": "저거 지아거 여우디엔 까오, 넝 뿌 넝 짜이 피엔이 이디엔?",
+        "korean": "이 가격이 조금 높은데, 좀 더 저렴하게 해줄 수 있나요?",
+        "pinyin": "Zhège jiàgé yǒudiǎn gāo, néng bu néng zài piányi yìdiǎn?",
+        "tip": "벤더와 비용을 협상할 때 有点高(조금 비싸다)와 便宜一点(조금 싸게)을 쓰면 부드럽게 단가 조정을 요청할 수 있습니다."
+      },
+      {
+        "grammarTag": "一起 + 동사 + 一下",
+        "hanzi": "我们一起看一下合同的内容吧。",
+        "id": "bank_it_vendor-11",
+        "koPron": "워먼 이치 칸 이샤 허통 더 네이롱 바.",
+        "korean": "우리 함께 계약서 내용을 살펴봅시다.",
+        "pinyin": "Wǒmen yìqǐ kàn yíxià hétong de nèiróng ba.",
+        "tip": "合同(계약서)을 검토할 때 内容(내용) 대신 条款(조항)을 넣으면 세부 계약 조건을 뜻하는 표현이 됩니다."
+      },
+      {
+        "grammarTag": "如果…就…",
+        "hanzi": "如果合同没问题，我们就签字吧。",
+        "id": "bank_it_vendor-12",
+        "koPron": "루궈 허통 메이 원티, 워먼 지우 치엔쯔 바.",
+        "korean": "계약서에 문제가 없다면, 이제 서명합시다.",
+        "pinyin": "Rúguǒ hétong méi wèntí, wǒmen jiù qiānzì ba.",
+        "tip": "签字는 서명하다라는 뜻으로, 회사 직인 날인을 뜻하는 盖章(가이장)과 함께 계약 마무리 단계에 필수입니다."
+      },
+      {
+        "grammarTag": "麻烦 + 목적어 + 동사",
+        "hanzi": "麻烦你们快一点安排维护支持。",
+        "id": "bank_it_vendor-13",
+        "koPron": "마판 니먼 콰이 이디엔 안파이 웨이후 즈츠.",
+        "korean": "유지보수 지원을 빠르게 배정해 주시길 부탁드립니다.",
+        "pinyin": "Máfan nǐmen kuài yìdiǎn ānpái wéihù zhīchí.",
+        "tip": "维护(유지보수)와 支持(지원)를 묶은 维护支持는 벤더에게 장애 대응이나 정기 점검을 요청할 때 쓰는 핵심어입니다."
+      },
+      {
+        "grammarTag": "把 + 목적어 + 동사",
+        "hanzi": "请把更换设备的时间安排一下。",
+        "id": "bank_it_vendor-14",
+        "koPron": "칭 빠 껑환 서베이 더 스지엔 안파이 이샤.",
+        "korean": "장비 교체 일정을 잡아 주세요.",
+        "pinyin": "Qǐng bǎ gēnghuàn shèbèi de shíjiān ānpái yíxià.",
+        "tip": "更换设备는 장비 교체를 뜻하며, 영업에 지장이 없도록 周末(주말)나 下班以后(퇴근 후)를 함께 지정해 쓰기 좋습니다."
+      },
+      {
+        "grammarTag": "…以前，先 + 把…",
+        "hanzi": "换设备以前，先把数据备份好。",
+        "id": "bank_it_vendor-15",
+        "koPron": "환 서베이 이치엔, 시엔 빠 수쥐 베이펀 하오.",
+        "korean": "장비를 교체하기 전에 먼저 데이터를 잘 백업해 두세요.",
+        "pinyin": "Huàn shèbèi yǐqián, xiān bǎ shùjù bèifèn hǎo.",
+        "tip": "数据(데이터)와 备份(백업)은 작업 전 사고 예방 지시에 필수이며, 동사 뒤 好는 '완벽히 해두라'는 의미입니다."
+      },
+      {
+        "grammarTag": "…的时候，要…",
+        "hanzi": "供应商来的时候，要注意权限和安全。",
+        "id": "bank_it_vendor-16",
+        "koPron": "꽁잉상 라이 더 스허우, 야오 주이 취엔시엔 허 안취엔.",
+        "korean": "벤더가 올 때는 접근 권한과 보안에 주의해야 합니다.",
+        "pinyin": "Gōngyìngshāng lái de shíhou, yào zhùyì quánxiàn hé ānquán.",
+        "tip": "은행 IT에서는 외부 인력 작업 시 权限(권한) 통제와 安全(보안) 준수가 핵심이므로 팀원에게 자주 당부하는 문장입니다."
+      },
+      {
+        "grammarTag": "동사 + 了，马上…",
+        "hanzi": "服务器出现故障了，马上联系供应商。",
+        "id": "bank_it_vendor-17",
+        "koPron": "푸우치 추시엔 구장 러, 마상 리엔시 꽁잉상.",
+        "korean": "서버에 장애가 발생했으니, 바로 벤더에 연락하세요.",
+        "pinyin": "Fúwùqì chūxiàn gùzhàng le, mǎshàng liánxì gōngyìngshāng.",
+        "tip": "服务器(서버)나 网络(네트워크)에 이상이 생겼을 때 故障(장애/고장)이라는 표현으로 긴급 대응을 지시할 수 있습니다."
+      },
+      {
+        "grammarTag": "已经…了 / 按 + 명사",
+        "hanzi": "总行已经同意了，我们按计划开始吧。",
+        "id": "bank_it_vendor-18",
+        "koPron": "종항 이징 통이 러, 워먼 안 지화 카이스 바.",
+        "korean": "본점에서 이미 승인했으니, 계획대로 시작합시다.",
+        "pinyin": "Zǒngháng yǐjīng tóngyì le, wǒmen àn jìhuà kāishǐ ba.",
+        "tip": "总行은 한국 본점(또는 중국 법인 본부)을 뜻하며, 按计划(계획대로)은 팀이나 벤더에 작업 착수 신호를 줄 때 씁니다."
+      },
+      {
+        "grammarTag": "…怎么样了？",
+        "hanzi": "请问这件事现在进展怎么样了？",
+        "id": "bank_it_vendor-19",
+        "koPron": "칭원 저 지엔 스 시엔짜이 진잔 전머양 러?",
+        "korean": "이 일은 지금 진행 상황이 어떻게 되어가고 있나요?",
+        "pinyin": "Qǐngwèn zhè jiàn shì xiànzài jìnzhǎn zěnmeyàng le?",
+        "tip": "进展(진행 상황)을 붙여 물으면 지점 담당자나 벤더에게 정중하면서도 명확하게 진행 현황을 점검할 수 있습니다."
+      },
+      {
+        "grammarTag": "非常感谢…",
+        "hanzi": "非常感谢您的大力配合，辛苦了！",
+        "id": "bank_it_vendor-20",
+        "koPron": "페이창 간시에 닌 더 따리 페이허, 싱쿠 러!",
+        "korean": "적극적인 협조에 대단히 감사드립니다, 수고하셨습니다!",
+        "pinyin": "Fēicháng gǎnxiè nín de dàlì pèihé, xīnkǔ le!",
+        "tip": "중국 비즈니스에서 配合(협조)을 자주 쓰며, 끝인사로 辛苦了(수고하셨습니다)를 덧붙이면 품격 있는 마무리가 됩니다."
+      }
+    ]
+  },
+  {
     "area": "사무실",
     "category": "1. 출근·퇴근 인사 & 동료 스몰토크",
     "desc": "아침 인사, 점심 메뉴, 커피 한 잔, 퇴근 인사까지 매일 입에 붙는 사무실 기본 회화",
