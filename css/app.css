@@ -1448,6 +1448,48 @@ button {
   background: var(--jade-soft);
 }
 
+.drive-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.drive-kopron {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.drive-next-preview {
+  margin-top: 12px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px dashed var(--border-strong);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-sub);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drive-playlist-box {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 2px;
+  overscroll-behavior: contain;
+}
+
+.drive-playlist-box.collapsed {
+  display: none;
+}
+
 /* Confusable Hanzi Tiles */
 .cf-group-card {
   background: var(--surface);

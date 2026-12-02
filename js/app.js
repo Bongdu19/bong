@@ -46,10 +46,11 @@
 
     // Drive player state
     drive: {
-      source: 'shanghai',
+      source: 'bank_it',
       track: '0',
       items: [],
       isPhrase: true,
+      listCollapsed: false,
       index: 0,
       step: 0,
       isPlaying: false,
@@ -254,8 +255,8 @@
 
   function bindExampleTray(containerEl) {
     containerEl.querySelectorAll('.ex-zh-line').forEach(lineEl => {
-      const sentence = lineEl.getAttribute('data-sentence') || '';
       lineEl.addEventListener('click', (e) => {
+        const sentence = lineEl.getAttribute('data-sentence') || '';
         const span = e.target.closest('.ex-char');
         if (!span) return;
         e.stopPropagation();
@@ -1259,14 +1260,28 @@
       return;
     }
 
+    if (src === 'bank_it') {
+      const bankCats = App.shanghai.filter(c => c.area === '은행IT');
+      const totalBank = bankCats.reduce((acc, c) => acc + c.sentences.length, 0);
+      let html = `<option value="all">🏦 은행 IT 부장 전체 (${totalBank}문장)</option>`;
+      bankCats.forEach((c, idx) => {
+        html += `<option value="${idx}">${c.icon || ''} ${escHtml(c.category)} (${c.sentences.length}문장)</option>`;
+      });
+      sel.innerHTML = html;
+      sel.value = 'all';
+      return;
+    }
+
     if (src === 'shanghai') {
       const totalAll = App.shanghai.reduce((acc, c) => acc + c.sentences.length, 0);
+      const totalBank = App.shanghai.filter(c => c.area === '은행IT').reduce((acc, c) => acc + c.sentences.length, 0);
       const totalOffice = App.shanghai.filter(c => c.area === '사무실').reduce((acc, c) => acc + c.sentences.length, 0);
       const totalLife = App.shanghai.filter(c => c.area === '일상').reduce((acc, c) => acc + c.sentences.length, 0);
       let html = `
-        <option value="all">🏙️ 상하이 실전 전체 (${totalAll}문장)</option>
-        <option value="office">🏢 사무실 · 업무 전체 (${totalOffice}문장)</option>
-        <option value="life">🍜 상하이 일상 전체 (${totalLife}문장)</option>
+        <option value="all">🏙️ 상하이·은행IT 전체 (${totalAll}문장)</option>
+        <option value="bank_it">🏦 은행 IT 부장 실무 (${totalBank}문장)</option>
+        <option value="office">🏢 사무실 공통 회화 (${totalOffice}문장)</option>
+        <option value="life">🍜 상하이 일상 회화 (${totalLife}문장)</option>
       `;
       App.shanghai.forEach((c, idx) => {
         html += `<option value="${idx}">${c.icon || ''} ${escHtml(c.category)} (${c.sentences.length}문장)</option>`;
@@ -1315,13 +1330,23 @@
     stopDriveAudio();
     App.drive.track = trackVal;
     const src = App.drive.source;
-    App.drive.isPhrase = (src === 'shanghai' || src === 'phrase_2' || src === 'phrase_3' || (src === 'custom' && !!App.drive.customIsPhrase));
+    App.drive.isPhrase = (src === 'bank_it' || src === 'shanghai' || src === 'phrase_2' || src === 'phrase_3' || (src === 'custom' && !!App.drive.customIsPhrase));
 
     if (src === 'custom' && App.drive.customItems) {
       App.drive.items = App.drive.customItems;
+    } else if (src === 'bank_it') {
+      const bankCats = App.shanghai.filter(c => c.area === '은행IT');
+      if (trackVal === 'all') {
+        App.drive.items = bankCats.flatMap(c => c.sentences);
+      } else {
+        const cat = bankCats[Number(trackVal) || 0];
+        App.drive.items = cat ? cat.sentences : [];
+      }
     } else if (src === 'shanghai') {
       if (trackVal === 'all') {
         App.drive.items = App.shanghai.flatMap(c => c.sentences);
+      } else if (trackVal === 'bank_it') {
+        App.drive.items = App.shanghai.filter(c => c.area === '은행IT').flatMap(c => c.sentences);
       } else if (trackVal === 'office') {
         App.drive.items = App.shanghai.filter(c => c.area === '사무실').flatMap(c => c.sentences);
       } else if (trackVal === 'life') {
@@ -1367,45 +1392,92 @@
   function renderDriveStage(stepText = null) {
     const d = App.drive;
     const item = d.items[d.index];
+    const nextItem = d.items[d.index + 1];
+    const stageCard = document.getElementById('driveStageCard');
     const hzEl = document.getElementById('driveHanzi');
     const pyEl = document.getElementById('drivePinyin');
+    const kpEl = document.getElementById('driveKoPron');
     const koEl = document.getElementById('driveKo');
+    const tagEl = document.getElementById('driveTagBadge');
     const exBox = document.getElementById('driveExBox');
+    const tipBox = document.getElementById('driveTipBox');
+    const tipTitle = document.getElementById('driveTipTitle');
+    const tipBody = document.getElementById('driveTipBody');
+    const nextPreview = document.getElementById('driveNextPreview');
     const badge = document.getElementById('driveStepBadge');
     const playBtn = document.getElementById('btnDrivePlay');
+
+    // Clear previous inline dictionary tray when advancing to a new item
+    const oldTray = stageCard ? stageCard.querySelector('.inline-dict-tray') : null;
+    if (oldTray && (!item || hzEl.getAttribute('data-sentence') !== item.hanzi)) {
+      oldTray.remove();
+    }
 
     if (stepText) {
       badge.textContent = stepText;
     } else {
+      const posTxt = d.items.length > 0 ? `[${d.index + 1}/${d.items.length}] ` : '';
       badge.textContent = d.isPhrase
-        ? '🚗 구어 어구 · 중국어 ↔ 뜻 2회 반복 자동 재생'
-        : '🚗 단어 드라이브 · 단어2회 → 뜻 → 예문 → 예문뜻';
+        ? `🚗 ${posTxt}중국어 ↔ 뜻 2회 반복`
+        : `🚗 ${posTxt}단어2회 → 뜻 → 예문 → 예문뜻`;
     }
 
     if (!item) {
-      hzEl.className = 'drive-hanzi phrase-size';
+      hzEl.className = 'drive-hanzi phrase-size ex-zh-line';
+      hzEl.setAttribute('data-sentence', '');
       hzEl.textContent = '재생할 항목이 없습니다';
       pyEl.textContent = '';
+      if (kpEl) kpEl.textContent = '';
       koEl.textContent = '다른 급수나 트랙을 선택해 주세요';
+      if (tagEl) tagEl.style.display = 'none';
       exBox.style.display = 'none';
+      if (tipBox) tipBox.style.display = 'none';
+      if (nextPreview) nextPreview.style.display = 'none';
     } else if (d.isPhrase) {
-      hzEl.className = 'drive-hanzi phrase-size';
-      hzEl.textContent = item.hanzi;
-      pyEl.textContent = `${item.pinyin || ''}${item.koPron ? ` [${item.koPron}]` : ''}`;
+      hzEl.className = 'drive-hanzi phrase-size ex-zh-line';
+      if (hzEl.getAttribute('data-sentence') !== item.hanzi) {
+        hzEl.setAttribute('data-sentence', item.hanzi);
+        hzEl.innerHTML = buildClickableSentenceHtml(item.hanzi);
+      }
+      pyEl.textContent = item.pinyin || '';
+      if (kpEl) kpEl.textContent = item.koPron ? `[${item.koPron}]` : '';
       koEl.textContent = item.korean || '';
-      if (item.grammarTag || item.tip) {
-        exBox.style.display = 'block';
-        document.getElementById('driveExZh').textContent = item.grammarTag ? `핵심 패턴: ${item.grammarTag}` : '';
-        document.getElementById('driveExPy').textContent = '';
-        document.getElementById('driveExKo').textContent = item.tip || '';
-      } else {
-        exBox.style.display = 'none';
+      if (tagEl) {
+        if (item.grammarTag) {
+          tagEl.textContent = item.grammarTag;
+          tagEl.style.display = 'inline-block';
+        } else {
+          tagEl.style.display = 'none';
+        }
+      }
+      exBox.style.display = 'none';
+      if (tipBox) {
+        if (item.tip) {
+          tipBox.style.display = 'block';
+          tipTitle.textContent = '💡 실전 활용 팁';
+          tipBody.textContent = item.tip;
+        } else {
+          tipBox.style.display = 'none';
+        }
       }
     } else {
-      hzEl.className = 'drive-hanzi';
-      hzEl.textContent = item.hanzi;
-      pyEl.textContent = `${item.pinyin || ''}${item.koPron ? ` [${item.koPron}]` : ''}`;
+      hzEl.className = 'drive-hanzi ex-zh-line';
+      if (hzEl.getAttribute('data-sentence') !== item.hanzi) {
+        hzEl.setAttribute('data-sentence', item.hanzi);
+        hzEl.innerHTML = buildClickableSentenceHtml(item.hanzi);
+      }
+      pyEl.textContent = item.pinyin || '';
+      if (kpEl) kpEl.textContent = item.koPron ? `[${item.koPron}]` : '';
       koEl.textContent = item.ko || '';
+      if (tagEl) {
+        const metaTxt = `${item.level ? `${item.level}级 · ` : ''}${item.pos || ''}${item.hanja ? ` · ${item.hanja}` : ''}`;
+        if (metaTxt) {
+          tagEl.textContent = metaTxt;
+          tagEl.style.display = 'inline-block';
+        } else {
+          tagEl.style.display = 'none';
+        }
+      }
       if (item.exZh) {
         exBox.style.display = 'block';
         document.getElementById('driveExZh').textContent = item.exZh;
@@ -1413,6 +1485,25 @@
         document.getElementById('driveExKo').textContent = item.exMeaning || '';
       } else {
         exBox.style.display = 'none';
+      }
+      if (tipBox) {
+        if (item.tip) {
+          tipBox.style.display = 'block';
+          tipTitle.textContent = '💡 기억 · 활용 팁';
+          tipBody.textContent = item.tip;
+        } else {
+          tipBox.style.display = 'none';
+        }
+      }
+    }
+
+    if (nextPreview) {
+      if (nextItem) {
+        const nextKo = d.isPhrase ? nextItem.korean : nextItem.ko;
+        nextPreview.style.display = 'block';
+        nextPreview.innerHTML = `다음 (${d.index + 2}/${d.items.length}): <span class="zh" style="color:var(--text);">${escHtml(nextItem.hanzi)}</span> · ${escHtml(nextKo || '')}`;
+      } else {
+        nextPreview.style.display = 'none';
       }
     }
 
@@ -1427,11 +1518,15 @@
       playBtn.classList.remove('playing');
     }
 
-    document.querySelectorAll('#drivePlaylist .drive-list-item').forEach((el, idx) => {
+    // Highlight active playlist row and scroll ONLY inside #drivePlaylist (never yank page scroll!)
+    const playlistBox = document.getElementById('drivePlaylist');
+    const rows = playlistBox ? playlistBox.querySelectorAll('.drive-list-item') : [];
+    rows.forEach((el, idx) => {
       const isAct = idx === d.index;
       el.classList.toggle('active', isAct);
-      if (isAct && d.isPlaying) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (isAct && playlistBox && !d.listCollapsed) {
+        const targetTop = el.offsetTop - playlistBox.offsetTop - 8;
+        playlistBox.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
       }
     });
   }
@@ -1467,6 +1562,7 @@
       el.onclick = () => {
         const idx = Number(el.dataset.idx);
         jumpDriveTo(idx, true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       };
     });
   }
@@ -2295,8 +2391,24 @@
     // Home actions
     document.getElementById('btnStartSet').onclick = () => startStudySet();
     document.getElementById('btnOpenMatch').onclick = openPairMatch;
+    document.getElementById('btnHomeBankItSpeak').onclick = () => {
+      App.grammarSub = 'shanghai';
+      App.shanghaiArea = '은행IT';
+      App.shanghaiCatId = 'all';
+      App.shanghaiMaskMode = true;
+      switchTab('grammar');
+    };
+    document.getElementById('btnHomeBankItDrive').onclick = () => {
+      App.drive.source = 'bank_it';
+      switchTab('drive');
+      buildDriveTracks();
+      loadDriveTrack('all');
+      toggleDrivePlay();
+    };
     document.getElementById('btnHomeShanghaiSpeak').onclick = () => {
       App.grammarSub = 'shanghai';
+      App.shanghaiArea = 'all';
+      App.shanghaiCatId = 'all';
       App.shanghaiMaskMode = true;
       switchTab('grammar');
     };
@@ -2373,6 +2485,19 @@
     };
 
     // Drive controls
+    const driveStageCard = document.getElementById('driveStageCard');
+    if (driveStageCard) bindExampleTray(driveStageCard);
+
+    const toggleListBtn = document.getElementById('btnToggleDriveList');
+    if (toggleListBtn) {
+      toggleListBtn.onclick = () => {
+        App.drive.listCollapsed = !App.drive.listCollapsed;
+        const pl = document.getElementById('drivePlaylist');
+        if (pl) pl.classList.toggle('collapsed', App.drive.listCollapsed);
+        toggleListBtn.textContent = App.drive.listCollapsed ? '목록 보기 ▾' : '목록 접기 ▴';
+      };
+    }
+
     document.querySelectorAll('#driveSourceChips .chip').forEach(c => {
       c.onclick = () => {
         App.drive.source = c.dataset.src;
@@ -2509,7 +2634,7 @@
 
       renderHome();
       buildDriveTracks();
-      loadDriveTrack('0');
+      loadDriveTrack(document.getElementById('driveTrackSelect').value || 'all');
     } catch (err) {
       console.error('초기화 실패:', err);
       document.getElementById('heroDueSub').textContent = '데이터 로딩 중 오류가 발생했습니다.';
