@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>BONG HSK 3.0 · 스마트 단어 카드 & 드라이브</title>
+  <title>BONG HSK 3.0 · 상하이 실전 &amp; 출퇴근 스마트 학습</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="./css/app.css" />
 </head>
@@ -21,7 +21,8 @@
         </div>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" id="btnQuickDrive" title="차량용 드라이브 모드">🚗 드라이브</button>
+        <button class="icon-btn" id="btnTopSync" title="Supabase 클라우드 동기화">☁️</button>
+        <button class="icon-btn" id="btnQuickDrive" title="출퇴근 이어폰 자동 듣기">🎧 듣기</button>
         <button class="icon-btn" id="btnThemeToggle" title="라이트/다크 모드 전환">🌙</button>
       </div>
     </header>
@@ -49,13 +50,13 @@
           <button class="btn-primary" id="btnHomeBankItSpeak"
             style="min-height:44px; font-size:13px; padding:10px;">🏦 은행 IT 부장 말하기</button>
           <button class="btn-secondary" id="btnHomeBankItDrive"
-            style="min-height:44px; font-size:13px; padding:10px;">🚗 IT 부장 차에서 듣기</button>
+            style="min-height:44px; font-size:13px; padding:10px;">🎧 IT 부장 출퇴근 듣기</button>
         </div>
         <div class="quick-row" style="margin-bottom:0;">
           <button class="btn-secondary" id="btnHomeShanghaiSpeak"
             style="min-height:40px; font-size:12.5px; padding:8px;">🗣️ 상하이 전체 말하기</button>
           <button class="btn-secondary" id="btnHomeShanghaiDrive"
-            style="min-height:40px; font-size:12.5px; padding:8px;">🚗 상하이 280문장 듣기</button>
+            style="min-height:40px; font-size:12.5px; padding:8px;">🎧 상하이 280 이어듣기</button>
         </div>
       </section>
 
@@ -80,8 +81,8 @@
           <span class="quick-btn-sub">5쌍 빠르게 연결 복습</span>
         </button>
         <button class="quick-btn" id="btnOpenDriveFromHome">
-          <span class="quick-btn-title">🚗 차량 연속 듣기</span>
-          <span class="quick-btn-sub">단어·예문·구어 핸즈프리</span>
+          <span class="quick-btn-title">🎧 출퇴근 연속 듣기</span>
+          <span class="quick-btn-sub">지하철·이동 중 이어폰 재생</span>
         </button>
       </section>
 
@@ -154,6 +155,14 @@
       </section>
 
       <section class="panel panel-tight">
+        <div class="section-label">
+          <span>📊 최근 7일 학습 현황</span>
+          <span id="shanghaiMasteredPill" class="sync-pill synced">회화 익힘 0 / 280</span>
+        </div>
+        <div class="week-chart" id="weeklyChart"></div>
+      </section>
+
+      <section class="panel panel-tight">
         <div class="section-label"><span>빠른 학습 설정</span></div>
         <div class="setting-row">
           <span class="setting-label">하루 새 단어</span>
@@ -182,8 +191,28 @@
         </div>
       </section>
 
+      <section class="panel panel-tight">
+        <div class="section-label">
+          <span>☁️ 클라우드 동기화 (Supabase)</span>
+          <span class="sync-pill" id="syncStatusPill">대기 중</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-sub); font-weight:600; line-height:1.45;">
+          PC와 스마트폰에 같은 동기화 키를 입력하면 진도·약한 단어·회화 익힘 기록이 자동 병합됩니다. 오프라인(지하철 터널)에서도 로컬에 안전 저장됩니다.
+        </div>
+        <div class="sync-id-row">
+          <input type="text" id="syncIdInput" class="search-input" style="height:38px; font-size:13px;" placeholder="동기화 키 (기본: bong)" />
+          <button class="mini-btn jade" id="btnApplySyncId" type="button" style="padding:0 14px; border-radius:12px;">적용</button>
+        </div>
+        <div class="sync-btn-row">
+          <button class="mini-btn jade" id="btnManualSync" type="button" style="justify-content:center; padding:8px 6px;">☁️ 지금 동기화</button>
+          <button class="mini-btn" id="btnExportJson" type="button" style="justify-content:center; padding:8px 6px;">💾 백업 저장</button>
+          <button class="mini-btn" id="btnImportJson" type="button" style="justify-content:center; padding:8px 6px;">📂 백업 복원</button>
+          <input type="file" id="importJsonFile" accept="application/json,.json" style="display:none;" />
+        </div>
+      </section>
+
       <div class="footer-note">
-        진도와 오답 기록은 이 기기 브라우저에 자동 저장됩니다.<br />
+        로컬(오프라인) + Supabase 클라우드 하이브리드 동기화 지원<br />
         HSK 3.0 1급 506 · 2급 750 · 3급 953 · 4급 972 (총 3,181단어)<br />
         상하이·은행IT 280문장 · 구어 999문장 · 문법 46 · 접속사 24 · 부수 101<br />
         단어 목록 출처: <a href="https://github.com/drkameleon/complete-hsk-vocabulary" target="_blank" rel="noopener"
@@ -394,8 +423,8 @@
       <span class="nav-label">단어장</span>
     </button>
     <button class="nav-item" data-tab="drive">
-      <span class="nav-icon">车</span>
-      <span class="nav-label">드라이브</span>
+      <span class="nav-icon">听</span>
+      <span class="nav-label">출퇴근듣기</span>
     </button>
     <button class="nav-item" data-tab="grammar">
       <span class="nav-icon">说</span>
@@ -412,7 +441,9 @@
     <div class="overlay-inner" id="studyOverlayInner"></div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./js/word-core.js"></script>
+  <script src="./js/sync.js"></script>
   <script src="./js/app.js"></script>
 </body>
 

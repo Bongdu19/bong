@@ -80,8 +80,11 @@
       scope: 'all',
       vibrate: 'on',
       streak: { count: 0, lastDate: '' },
-      today: { date: today, solvedIds: [], newIds: [] },
-      progress: {} // id -> { status: 'learning'|'known', stage: 0..5, weak: bool, nextReview: 'YYYY-MM-DD' }
+      today: { date: today, solvedIds: [], newIds: [], speakingIds: [] },
+      progress: {},     // id -> { status: 'learning'|'known', stage: 0..5, weak: bool, nextReview: 'YYYY-MM-DD', updatedAt }
+      shanghaiDone: {}, // sentenceId -> { done: true, updatedAt }
+      dailyHistory: {}, // 'YYYY-MM-DD' -> { solved, newWords, speaking }
+      lastDrive: null   // { source, track, index, updatedAt }
     };
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -92,29 +95,59 @@
         ...parsed,
         streak: { ...defaults.streak, ...(parsed.streak || {}) },
         today: { ...defaults.today, ...(parsed.today || {}) },
-        progress: parsed.progress || {}
+        progress: parsed.progress || {},
+        shanghaiDone: parsed.shanghaiDone || {},
+        dailyHistory: parsed.dailyHistory || {},
+        lastDrive: parsed.lastDrive || null
       };
       if (merged.today.date !== today) {
-        merged.today = { date: today, solvedIds: [], newIds: [] };
+        merged.today = { date: today, solvedIds: [], newIds: [], speakingIds: [] };
       }
+      if (!Array.isArray(merged.today.speakingIds)) merged.today.speakingIds = [];
       return merged;
     } catch {
       return defaults;
     }
   }
 
-  function saveState() {
+  function saveState(triggerCloudSync = true) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(App.state));
     } catch (e) {
       console.warn('localStorage save failed:', e);
     }
+    if (triggerCloudSync && window.BongSync) {
+      window.BongSync.schedulePush(App.state);
+    }
+  }
+
+  function setWordProgress(wordId, data) {
+    App.state.progress[wordId] = { ...data, updatedAt: Date.now() };
+  }
+
+  function touchStreak(today) {
+    const st = App.state.streak;
+    if (st.lastDate !== today) {
+      const yesterday = getTodayStr(-1);
+      st.count = (st.lastDate === yesterday) ? st.count + 1 : 1;
+      st.lastDate = today;
+    }
+  }
+
+  function syncDailyHistoryFromToday(today) {
+    if (!App.state.dailyHistory) App.state.dailyHistory = {};
+    const prev = App.state.dailyHistory[today] || { solved: 0, newWords: 0, speaking: 0 };
+    App.state.dailyHistory[today] = {
+      solved: Math.max(prev.solved || 0, (App.state.today.solvedIds || []).length),
+      newWords: Math.max(prev.newWords || 0, (App.state.today.newIds || []).length),
+      speaking: Math.max(prev.speaking || 0, (App.state.today.speakingIds || []).length)
+    };
   }
 
   function recordActivity(wordId, isNew = false) {
     const today = getTodayStr();
     if (App.state.today.date !== today) {
-      App.state.today = { date: today, solvedIds: [], newIds: [] };
+      App.state.today = { date: today, solvedIds: [], newIds: [], speakingIds: [] };
     }
     if (wordId && !App.state.today.solvedIds.includes(wordId)) {
       App.state.today.solvedIds.push(wordId);
@@ -122,14 +155,41 @@
     if (isNew && wordId && !App.state.today.newIds.includes(wordId)) {
       App.state.today.newIds.push(wordId);
     }
+    touchStreak(today);
+    syncDailyHistoryFromToday(today);
+    saveState();
+  }
 
-    // Update streak
-    const st = App.state.streak;
-    if (st.lastDate !== today) {
-      const yesterday = getTodayStr(-1);
-      st.count = (st.lastDate === yesterday) ? st.count + 1 : 1;
-      st.lastDate = today;
+  function toggleShanghaiMastered(sentenceId, forceDone = null) {
+    if (!sentenceId) return;
+    if (!App.state.shanghaiDone) App.state.shanghaiDone = {};
+    const cur = App.state.shanghaiDone[sentenceId];
+    const nextDone = forceDone !== null ? forceDone : !(cur && cur.done);
+    App.state.shanghaiDone[sentenceId] = { done: nextDone, updatedAt: Date.now() };
+
+    if (nextDone) {
+      const today = getTodayStr();
+      if (App.state.today.date !== today) {
+        App.state.today = { date: today, solvedIds: [], newIds: [], speakingIds: [] };
+      }
+      if (!App.state.today.speakingIds.includes(sentenceId)) {
+        App.state.today.speakingIds.push(sentenceId);
+      }
+      touchStreak(today);
+      syncDailyHistoryFromToday(today);
     }
+    saveState();
+  }
+
+  function saveDriveResumePoint() {
+    const d = App.drive;
+    if (!d || d.source === 'custom' || d.items.length === 0) return;
+    App.state.lastDrive = {
+      source: d.source,
+      track: d.track,
+      index: d.index,
+      updatedAt: Date.now()
+    };
     saveState();
   }
 
@@ -462,6 +522,88 @@
     document.querySelectorAll('#segVibrate .seg-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.val === App.state.vibrate);
     });
+
+    renderWeeklyChart();
+    const syncIn = document.getElementById('syncIdInput');
+    if (syncIn && window.BongSync && document.activeElement !== syncIn) {
+      syncIn.value = window.BongSync.getSyncId();
+    }
+  }
+
+  function renderWeeklyChart() {
+    const chartEl = document.getElementById('weeklyChart');
+    const pillEl = document.getElementById('shanghaiMasteredPill');
+    const totalShanghai = App.shanghai.reduce((acc, c) => acc + (c.sentences || []).length, 0);
+    const doneShanghai = Object.values(App.state.shanghaiDone || {}).filter(x => x && x.done).length;
+    if (pillEl) {
+      pillEl.textContent = `회화 익힘 ${doneShanghai} / ${totalShanghai || 280}`;
+    }
+    if (!chartEl) return;
+
+    const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+    const days = [];
+    for (let offset = -6; offset <= 0; offset++) {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      const ds = getTodayStr(offset);
+      const h = (App.state.dailyHistory && App.state.dailyHistory[ds]) || { solved: 0, speaking: 0 };
+      const count = (h.solved || 0) + (h.speaking || 0);
+      days.push({ ds, label: offset === 0 ? '오늘' : dayNames[d.getDay()], count, isToday: offset === 0 });
+    }
+    const maxVal = Math.max(10, ...days.map(x => x.count));
+
+    chartEl.innerHTML = days.map(day => {
+      const pct = day.count > 0 ? Math.max(8, Math.round((day.count / maxVal) * 100)) : 4;
+      return `
+        <div class="week-col ${day.isToday ? 'today' : ''}">
+          <span class="week-val">${day.count > 0 ? day.count : ''}</span>
+          <div class="week-bar-track">
+            <div class="week-bar-fill" style="height:${pct}%; opacity:${day.count > 0 ? 1 : 0.25};"></div>
+          </div>
+          <span class="week-day">${day.label}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function updateSyncStatusUI(info) {
+    const pill = document.getElementById('syncStatusPill');
+    const topBtn = document.getElementById('btnTopSync');
+    if (!info) return;
+    let label = info.message || '대기 중';
+    let cls = 'sync-pill';
+    let icon = '☁️';
+
+    if (info.status === 'syncing') {
+      label = '동기화 중…';
+      icon = '🔄';
+    } else if (info.status === 'synced') {
+      const t = info.lastSyncAt ? info.lastSyncAt.toTimeString().slice(0, 5) : '';
+      label = t ? `동기화됨 (${t})` : '동기화됨';
+      cls = 'sync-pill synced';
+      icon = '☁️';
+    } else if (info.status === 'offline') {
+      label = '오프라인 · 로컬 저장';
+      cls = 'sync-pill warn';
+      icon = '📴';
+    } else if (info.status === 'setup_needed') {
+      label = 'SQL 테이블 생성 필요';
+      cls = 'sync-pill warn';
+      icon = '⚠️';
+    } else if (info.status === 'error') {
+      label = info.message || '로컬 저장 중';
+      cls = 'sync-pill warn';
+      icon = '⚠️';
+    }
+
+    if (pill) {
+      pill.textContent = label;
+      pill.className = cls;
+    }
+    if (topBtn) {
+      topBtn.textContent = icon;
+      topBtn.title = `Supabase 동기화 (${info.syncId || 'bong'}): ${label}`;
+    }
   }
 
   // ==================== ACTIVE-RECALL MICRO-SET ENGINE ====================
@@ -650,12 +792,12 @@
         pushSessionHistory();
         vibrate(25);
         const cur = getProgress(w.id);
-        App.state.progress[w.id] = {
+        setWordProgress(w.id, {
           status: 'learning',
           stage: Math.max(1, cur.stage || 1),
           weak: true,
           nextReview: getTodayStr(1)
-        };
+        });
         recordActivity(w.id, item.isNew);
         // Schedule immediate in-session verification quiz 2-3 cards later
         const insertAt = Math.min(s.queue.length, s.index + 3);
@@ -669,12 +811,12 @@
       document.getElementById('btnMarkKnown').onclick = () => {
         pushSessionHistory();
         vibrate(15);
-        App.state.progress[w.id] = {
+        setWordProgress(w.id, {
           status: 'known',
           stage: 5,
           weak: false,
           nextReview: getTodayStr(30)
-        };
+        });
         recordActivity(w.id, item.isNew);
         // Remove any scheduled future quiz for this word in this session
         s.queue = s.queue.filter((q, idx) => idx <= s.index || q.word.id !== w.id);
@@ -779,20 +921,20 @@
             if (isOk) {
               vibrate(18);
               const nextStage = Math.min(5, (cur.stage || 0) + 1);
-              App.state.progress[w.id] = {
+              setWordProgress(w.id, {
                 status: nextStage >= 5 ? 'known' : 'learning',
                 stage: nextStage,
                 weak: nextStage < 2 ? cur.weak : false,
                 nextReview: getTodayStr(SRS_DAYS[nextStage] || 1)
-              };
+              });
             } else {
               vibrate([40, 40, 40]);
-              App.state.progress[w.id] = {
+              setWordProgress(w.id, {
                 status: 'learning',
                 stage: 1,
                 weak: true,
                 nextReview: getTodayStr(1)
-              };
+              });
               if (!s.missedWords.some(m => m.id === w.id)) s.missedWords.push(w);
               // Escalate to contextual cloze quiz 2-3 cards later!
               const alreadyCloze = s.queue.slice(s.index + 1).some(q => q.type === 'cloze' && q.word.id === w.id);
@@ -898,20 +1040,20 @@
 
             if (isOk) {
               vibrate(18);
-              App.state.progress[w.id] = {
+              setWordProgress(w.id, {
                 status: 'learning',
                 stage: 2,
                 weak: false,
                 nextReview: getTodayStr(1)
-              };
+              });
             } else {
               vibrate([40, 40, 40]);
-              App.state.progress[w.id] = {
+              setWordProgress(w.id, {
                 status: 'learning',
                 stage: 1,
                 weak: true,
                 nextReview: getTodayStr(1)
-              };
+              });
             }
             recordActivity(w.id, false);
             speakText(w.exZh, 'zh-CN', 0.82);
@@ -1212,7 +1354,7 @@
       btn.onclick = (e) => {
         e.stopPropagation();
         const id = btn.dataset.id;
-        App.state.progress[id] = { status: 'known', stage: 5, weak: false, nextReview: getTodayStr(30) };
+        setWordProgress(id, { status: 'known', stage: 5, weak: false, nextReview: getTodayStr(30) });
         saveState();
         renderVocab();
       };
@@ -1222,7 +1364,7 @@
       btn.onclick = (e) => {
         e.stopPropagation();
         const id = btn.dataset.id;
-        App.state.progress[id] = { status: 'learning', stage: 1, weak: true, nextReview: getTodayStr(0) };
+        setWordProgress(id, { status: 'learning', stage: 1, weak: true, nextReview: getTodayStr(0) });
         saveState();
         renderVocab();
       };
@@ -1720,6 +1862,7 @@
     if (d.step > 4) {
       d.step = 0;
       d.index++;
+      saveDriveResumePoint();
       d.timer = setTimeout(driveStepLoop, 700);
     } else if (!d.isPhrase && d.step === 3) {
       // Wait configured gap before reading example sentence
@@ -1773,6 +1916,7 @@
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     d.index = clamped;
     d.step = 0;
+    saveDriveResumePoint();
     if (autoStart || wasPlaying) {
       d.isPlaying = true;
       d.isPaused = false;
@@ -1861,13 +2005,16 @@
       return;
     }
 
-    box.innerHTML = list.map((s, idx) => `
+    box.innerHTML = list.map((s, idx) => {
+      const isDone = !!(App.state.shanghaiDone && App.state.shanghaiDone[s.id] && App.state.shanghaiDone[s.id].done);
+      return `
       <div class="shanghai-card" data-sidx="${idx}">
         <div class="shanghai-card-top">
           <span class="grammar-tag">${escHtml(s.grammarTag || 'HSK 1~3 회화')}</span>
           <div style="display:flex; gap:5px;">
-            <button class="mini-btn jade btn-sh-spk" data-zh="${escHtml(s.hanzi)}" data-rate="0.82" type="button">🔊 듣기</button>
-            <button class="mini-btn btn-sh-spk" data-zh="${escHtml(s.hanzi)}" data-rate="0.58" type="button">🐢 천천히</button>
+            <button class="mini-btn ${isDone ? 'jade' : ''} btn-sh-done" data-sid="${escHtml(s.id)}" type="button">${isDone ? '✓ 익힘' : '체크'}</button>
+            <button class="mini-btn jade btn-sh-spk" data-zh="${escHtml(s.hanzi)}" data-rate="0.82" type="button">🔊</button>
+            <button class="mini-btn btn-sh-spk" data-zh="${escHtml(s.hanzi)}" data-rate="0.58" type="button">🐢</button>
           </div>
         </div>
         <div class="shanghai-ko-prompt">${escHtml(s.korean)}</div>
@@ -1892,9 +2039,18 @@
           </div>
         ` : ''}
       </div>
-    `).join('');
+    `;
+    }).join('');
 
     bindExampleTray(box);
+    box.querySelectorAll('.btn-sh-done').forEach(b => {
+      b.onclick = (e) => {
+        e.stopPropagation();
+        vibrate(15);
+        toggleShanghaiMastered(b.dataset.sid);
+        renderShanghaiTab();
+      };
+    });
     box.querySelectorAll('.btn-sh-spk').forEach(b => {
       b.onclick = (e) => {
         e.stopPropagation();
@@ -2054,6 +2210,7 @@
 
     document.getElementById('btnShPass').onclick = () => {
       vibrate(15);
+      toggleShanghaiMastered(item.id, true);
       s.masteredCount++;
       s.index++;
       s.revealed = false;
@@ -2443,6 +2600,70 @@
     document.getElementById('btnQuickDrive').onclick = () => switchTab('drive');
     document.getElementById('btnOpenDriveFromHome').onclick = () => switchTab('drive');
 
+    const runManualSync = async () => {
+      if (!window.BongSync) return;
+      await window.BongSync.pullAndMerge(App.state, (merged) => {
+        App.state = merged;
+        saveState(false);
+        renderHome();
+        if (App.activeTab === 'vocab') renderVocab();
+        if (App.activeTab === 'grammar') renderGrammarTab();
+      });
+    };
+
+    const topSyncBtn = document.getElementById('btnTopSync');
+    if (topSyncBtn) topSyncBtn.onclick = runManualSync;
+    const manualSyncBtn = document.getElementById('btnManualSync');
+    if (manualSyncBtn) manualSyncBtn.onclick = runManualSync;
+
+    const applySyncBtn = document.getElementById('btnApplySyncId');
+    if (applySyncBtn) {
+      applySyncBtn.onclick = async () => {
+        const input = document.getElementById('syncIdInput');
+        if (!input || !window.BongSync) return;
+        const clean = window.BongSync.setSyncId(input.value);
+        input.value = clean;
+        await runManualSync();
+      };
+    }
+
+    const exportBtn = document.getElementById('btnExportJson');
+    if (exportBtn) {
+      exportBtn.onclick = () => {
+        const blob = new Blob([JSON.stringify(App.state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `bong-hsk-backup-${getTodayStr()}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+    }
+
+    const importBtn = document.getElementById('btnImportJson');
+    const importFile = document.getElementById('importJsonFile');
+    if (importBtn && importFile) {
+      importBtn.onclick = () => importFile.click();
+      importFile.onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            App.state = window.BongSync ? window.BongSync.mergeStates(App.state, parsed) : { ...App.state, ...parsed };
+            saveState(true);
+            renderHome();
+            alert('백업 데이터를 성공적으로 병합·복원했습니다!');
+          } catch {
+            alert('올바른 백업 JSON 파일이 아닙니다.');
+          }
+          importFile.value = '';
+        };
+        reader.readAsText(file, 'utf-8');
+      };
+    }
+
     // Home actions
     document.getElementById('btnStartSet').onclick = () => startStudySet();
     document.getElementById('btnOpenMatch').onclick = openPairMatch;
@@ -2694,8 +2915,41 @@
       });
 
       renderHome();
-      buildDriveTracks();
-      loadDriveTrack(document.getElementById('driveTrackSelect').value || 'all');
+
+      // Restore last auto-listen position if saved
+      if (App.state.lastDrive && App.state.lastDrive.source) {
+        App.drive.source = App.state.lastDrive.source;
+        buildDriveTracks();
+        const sel = document.getElementById('driveTrackSelect');
+        const targetTrack = String(App.state.lastDrive.track ?? 'all');
+        if (sel && Array.from(sel.options).some(o => o.value === targetTrack)) {
+          sel.value = targetTrack;
+        }
+        loadDriveTrack(sel ? sel.value : 'all');
+        if (typeof App.state.lastDrive.index === 'number' && App.state.lastDrive.index < App.drive.items.length) {
+          App.drive.index = App.state.lastDrive.index;
+          renderDriveStage();
+        }
+      } else {
+        buildDriveTracks();
+        loadDriveTrack(document.getElementById('driveTrackSelect').value || 'all');
+      }
+
+      // Wire Supabase hybrid background sync & auto-sync when returning online (e.g., exiting subway tunnel)
+      if (window.BongSync) {
+        window.BongSync.onStatusChange(updateSyncStatusUI);
+        const doBgSync = () => {
+          window.BongSync.pullAndMerge(App.state, (merged) => {
+            App.state = merged;
+            saveState(false);
+            renderHome();
+            if (App.activeTab === 'vocab') renderVocab();
+            if (App.activeTab === 'grammar') renderGrammarTab();
+          });
+        };
+        doBgSync();
+        window.addEventListener('online', doBgSync);
+      }
     } catch (err) {
       console.error('초기화 실패:', err);
       document.getElementById('heroDueSub').textContent = '데이터 로딩 중 오류가 발생했습니다.';
