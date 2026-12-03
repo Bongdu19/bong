@@ -281,12 +281,12 @@ function showWordCoreTooltip(event, word) {
         ut.rate = 0.8;
         window.speechSynthesis.speak(ut);
     } else {
-        tooltip.innerHTML = `
-            <div style="text-align: center; min-width: 160px; font-family: 'Pretendard', -apple-system, sans-serif; padding: 4px 0;">
-                <span style="font-size: 20px; font-weight: 400; color: #ffffff;">${word}</span>
-                <div style="font-size: 12px; font-weight: 400; color: #94a3b8; padding-top: 4px; margin-top: 4px; border-top: 1px dashed rgba(255,255,255,0.15);">단어장 검색 결과 없음</div>
-            </div>
-        `;
+        tooltip.style.display = 'none';
+        const ut = new SpeechSynthesisUtterance(word);
+        ut.lang = 'zh-CN';
+        ut.rate = 0.8;
+        window.speechSynthesis.speak(ut);
+        return;
     }
 
     // 실제 크기를 정확히 측정하기 위해 먼저 블록화 후 뷰포트 경계 보정
