@@ -1775,6 +1775,101 @@ button {
   font-weight: 700;
 }
 
+/* Weekly Activity Chart & Cloud Sync Card */
+.week-chart {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  align-items: end;
+  height: 92px;
+  padding-top: 8px;
+}
+
+.week-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 100%;
+}
+
+.week-val {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.week-bar-track {
+  width: 100%;
+  max-width: 26px;
+  flex: 1;
+  background: var(--surface-2);
+  border-radius: 6px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.week-bar-fill {
+  width: 100%;
+  background: var(--jade);
+  border-radius: 5px;
+  min-height: 3px;
+  transition: height 0.3s ease;
+}
+
+.week-col.today .week-bar-fill {
+  background: var(--amber);
+}
+
+.week-day {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.week-col.today .week-day {
+  color: var(--jade);
+  font-weight: 900;
+}
+
+.sync-pill {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-sub);
+  border: 1px solid var(--border);
+}
+
+.sync-pill.synced {
+  background: var(--jade-soft);
+  color: var(--jade);
+  border-color: transparent;
+}
+
+.sync-pill.warn {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-color: var(--amber-border);
+}
+
+.sync-id-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  margin-bottom: 10px;
+}
+
+.sync-btn-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(3px); }
   to { opacity: 1; transform: translateY(0); }
