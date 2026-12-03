@@ -1328,6 +1328,23 @@
       sel.innerHTML = cats.map((c, idx) => `<option value="${idx}">${escHtml(c.category)} (${c.sentences.length}문장)</option>`).join('');
       return;
     }
+
+    if (src === 'conj') {
+      sel.innerHTML = `<option value="all">필수 접속사 패턴 전체 (${App.conjunctions.length}개)</option>`;
+      return;
+    }
+
+    if (src === 'radical') {
+      sel.innerHTML = `
+        <option value="all">부수 단어장 전체 (1~${App.radicals.length}번)</option>
+        <option value="0">1일차 子, 女 부수 (1~16번)</option>
+        <option value="1">2일차 足, 目 부수 (17~32번)</option>
+        <option value="2">3일차 心/忄, 耳 부수 (33~49번)</option>
+        <option value="3">4일차 月, 水/氵 부수 (50~71번)</option>
+        <option value="4">5일차 火, 土, 石, 金, 雨, 禾 (72~101번)</option>
+      `;
+      return;
+    }
   }
 
   function loadDriveTrack(trackVal) {
@@ -1376,6 +1393,29 @@
       const cats = src === 'phrase_2' ? App.phrases2 : App.phrases3;
       const cat = cats[Number(trackVal) || 0];
       App.drive.items = cat ? cat.sentences : [];
+    } else if (src === 'conj') {
+      App.drive.items = App.conjunctions.map(conjToWordObj);
+    } else if (src === 'radical') {
+      let slice = App.radicals;
+      if (trackVal === '0') slice = App.radicals.slice(0, 16);
+      else if (trackVal === '1') slice = App.radicals.slice(16, 32);
+      else if (trackVal === '2') slice = App.radicals.slice(32, 49);
+      else if (trackVal === '3') slice = App.radicals.slice(49, 71);
+      else if (trackVal === '4') slice = App.radicals.slice(71);
+      App.drive.items = slice.map((r, i) => ({
+        id: `rad-${i}`,
+        level: '부수',
+        hanzi: r.hanzi,
+        pinyin: r.pinyin,
+        koPron: r.koPron || '',
+        pos: Array.isArray(r.meanings) && r.meanings[0] ? r.meanings[0].pos : '부수',
+        ko: Array.isArray(r.meanings) ? r.meanings.map(m => m.ko).join(', ') : (r.meaning || ''),
+        hanja: r.hanja || '',
+        tip: r.charTip || r.pronTip || '',
+        exZh: r.exZh || '',
+        exPinyin: r.exPinyin || '',
+        exMeaning: r.exMeaning || r.exMean || ''
+      }));
     }
 
     App.drive.index = 0;
