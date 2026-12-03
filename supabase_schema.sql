@@ -36,3 +36,6 @@ create policy "bong_logs_anon_all"
   on public.bong_daily_logs for all
   using (true)
   with check (true);
+
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.bong_user_state, public.bong_daily_logs to anon, authenticated;
