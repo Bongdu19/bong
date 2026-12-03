@@ -280,6 +280,7 @@
                 <span class="inline-dict-zh">${escHtml(word)}</span>
                 <span class="inline-dict-py">${escHtml(info.py)}</span>
               </div>
+              ${info.hanja ? `<div style="font-size:11.5px; font-weight:700; color:var(--text-muted); margin-top:2px;">${escHtml(info.hanja)}</div>` : ''}
               <div class="inline-dict-ko">${escHtml(info.ko)}</div>
             </div>
             <button class="mini-btn jade" type="button">🔊</button>
@@ -612,7 +613,7 @@
                 ${w.koPron ? `<span class="reveal-kopron">[${escHtml(w.koPron)}]</span>` : ''}
               </div>
               <div class="reveal-ko">${escHtml(w.ko)}</div>
-              ${w.hanja ? `<div class="reveal-hanja">${escHtml(w.hanja)}</div>` : ''}
+              ${w.hanja ? `<div class="hanja-pill">${escHtml(w.hanja)}</div>` : ''}
             ` : `
               <div class="reveal-placeholder">👆 눌러서 병음 · 뜻 보기</div>
             `}
@@ -731,6 +732,7 @@
             <div class="feedback-banner ${s.lastCorrect ? 'ok' : 'bad'}">
               ${s.lastCorrect ? '✓ 정답! · 내일 복습으로 넘어갑니다' : '✕ 오답 · 몇 장 뒤에 예문 빈칸으로 다시 나와요'}
             </div>
+            ${w.hanja ? `<div class="hanja-pill" style="margin-top:8px;">${escHtml(w.hanja)}</div>` : ''}
             ${renderExampleCardHtml(w.exZh, w.exPinyin, w.exMeaning, w.hanzi, false)}
             ${w.tip ? `
               <div class="tip-callout">
@@ -857,6 +859,7 @@
               <span style="color:var(--jade); margin:0 6px;">${escHtml(w.pinyin)}</span>
               <span>${escHtml(w.ko)}</span>
             </div>
+            ${w.hanja ? `<div class="hanja-pill">${escHtml(w.hanja)}</div>` : ''}
             ${renderExampleCardHtml(w.exZh, w.exPinyin, w.exMeaning, w.hanzi, false)}
           ` : ''}
         </div>
@@ -1117,7 +1120,7 @@
       if (App.vocabPos !== 'all' && w.pos !== App.vocabPos) return false;
 
       if (q) {
-        const hay = `${w.hanzi} ${w.pinyin} ${w.koPron} ${w.ko} ${w.en}`.toLowerCase();
+        const hay = `${w.hanzi} ${w.pinyin} ${w.koPron} ${w.ko} ${w.hanja || ''} ${w.en}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -1164,11 +1167,12 @@
                 ${w.koPron ? `<span class="vocab-kopron">[${escHtml(w.koPron)}]</span>` : ''}
               </div>
               <div class="vocab-meaning">[${escHtml(w.pos)}] ${escHtml(w.ko)}</div>
+              ${w.hanja ? `<div class="vocab-hanja-line">${escHtml(w.hanja)}</div>` : ''}
             </div>
             <div class="vocab-status">${renderSrsBadge(w.id)}</div>
           </div>
           <div class="vocab-detail">
-            ${w.hanja ? `<div style="margin-top:10px; font-size:12.5px; color:var(--text-muted); font-weight:700;">한자: ${escHtml(w.hanja)}</div>` : ''}
+            ${w.hanja ? `<div class="hanja-pill" style="margin-top:10px;">한자 뜻음: ${escHtml(w.hanja)}</div>` : ''}
             ${renderExampleCardHtml(w.exZh, w.exPinyin, w.exMeaning, w.hanzi, false)}
             ${w.tip ? `
               <div class="tip-callout">
@@ -1397,6 +1401,7 @@
     const hzEl = document.getElementById('driveHanzi');
     const pyEl = document.getElementById('drivePinyin');
     const kpEl = document.getElementById('driveKoPron');
+    const hjEl = document.getElementById('driveHanja');
     const koEl = document.getElementById('driveKo');
     const tagEl = document.getElementById('driveTagBadge');
     const exBox = document.getElementById('driveExBox');
@@ -1428,6 +1433,7 @@
       hzEl.textContent = '재생할 항목이 없습니다';
       pyEl.textContent = '';
       if (kpEl) kpEl.textContent = '';
+      if (hjEl) hjEl.style.display = 'none';
       koEl.textContent = '다른 급수나 트랙을 선택해 주세요';
       if (tagEl) tagEl.style.display = 'none';
       exBox.style.display = 'none';
@@ -1441,6 +1447,7 @@
       }
       pyEl.textContent = item.pinyin || '';
       if (kpEl) kpEl.textContent = item.koPron ? `[${item.koPron}]` : '';
+      if (hjEl) hjEl.style.display = 'none';
       koEl.textContent = item.korean || '';
       if (tagEl) {
         if (item.grammarTag) {
@@ -1468,9 +1475,17 @@
       }
       pyEl.textContent = item.pinyin || '';
       if (kpEl) kpEl.textContent = item.koPron ? `[${item.koPron}]` : '';
+      if (hjEl) {
+        if (item.hanja) {
+          hjEl.textContent = item.hanja;
+          hjEl.style.display = 'inline-block';
+        } else {
+          hjEl.style.display = 'none';
+        }
+      }
       koEl.textContent = item.ko || '';
       if (tagEl) {
-        const metaTxt = `${item.level ? `${item.level}级 · ` : ''}${item.pos || ''}${item.hanja ? ` · ${item.hanja}` : ''}`;
+        const metaTxt = `${item.level ? `${item.level}级 · ` : ''}${item.pos || ''}`;
         if (metaTxt) {
           tagEl.textContent = metaTxt;
           tagEl.style.display = 'inline-block';

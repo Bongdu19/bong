@@ -1464,6 +1464,31 @@ button {
   margin-top: 3px;
 }
 
+.hanja-pill {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-sub);
+  line-height: 1.4;
+}
+
+.vocab-hanja-line {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
 .drive-next-preview {
   margin-top: 12px;
   padding: 8px 11px;
