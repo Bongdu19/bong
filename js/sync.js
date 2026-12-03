@@ -207,8 +207,11 @@
       const merged = remoteState ? mergeStates(localState, remoteState) : localState;
       if (onMerged) onMerged(merged);
 
-      // Push initial state if remote was empty or local has data
-      if (!remoteState && (Object.keys(merged.progress || {}).length > 0 || Object.keys(merged.shanghaiDone || {}).length > 0)) {
+      // Push back if local had data/offline changes not yet reflected in remote
+      const hasData = Object.keys(merged.progress || {}).length > 0
+        || Object.keys(merged.shanghaiDone || {}).length > 0
+        || Boolean(merged.lastDrive);
+      if (hasData && JSON.stringify(merged) !== JSON.stringify(remoteState || null)) {
         await pushNow(merged, true);
       } else {
         emitStatus('synced', '동기화 완료');
