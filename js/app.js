@@ -265,14 +265,13 @@
         const exCard = lineEl.closest('.ex-card');
         if (!exCard) return;
 
-        let tray = exCard.querySelector('.inline-dict-tray');
-        if (!tray) {
-          tray = document.createElement('div');
-          tray.className = 'inline-dict-tray';
-          exCard.appendChild(tray);
-        }
-
         if (info) {
+          let tray = exCard.querySelector('.inline-dict-tray');
+          if (!tray) {
+            tray = document.createElement('div');
+            tray.className = 'inline-dict-tray';
+            exCard.appendChild(tray);
+          }
           tray.innerHTML = `
             <div class="inline-dict-left">
               <div class="inline-dict-top">
@@ -291,19 +290,9 @@
           };
           speakText(word, 'zh-CN', 0.8);
         } else {
-          tray.innerHTML = `
-            <div class="inline-dict-left">
-              <div class="inline-dict-top">
-                <span class="inline-dict-zh">${escHtml(word)}</span>
-              </div>
-              <div class="inline-dict-ko">등록된 단어장 외 한자입니다</div>
-            </div>
-            <button class="mini-btn" type="button">🔊</button>
-          `;
-          tray.querySelector('button').onclick = (ev) => {
-            ev.stopPropagation();
-            speakText(word, 'zh-CN', 0.8);
-          };
+          const oldTray = exCard.querySelector('.inline-dict-tray');
+          if (oldTray) oldTray.remove();
+          speakText(word, 'zh-CN', 0.8);
         }
       });
     });
@@ -596,6 +585,7 @@
 
     if (item.type === 'learn') {
       const longClass = w.hanzi.length >= 4 ? 'long' : '';
+      const isHskWord = typeof w.level === 'number';
       root.innerHTML = `
         ${topbarHtml}
         <div class="study-card">
@@ -604,6 +594,7 @@
             <span class="mode-pill">새 단어 · ${escHtml(w.pos || '어휘')}</span>
           </div>
           <div class="study-hanzi ${longClass}">${escHtml(w.hanzi)}</div>
+          ${isHskWord && w.hanja ? `<div style="margin:-4px 0 10px;"><span class="hanja-pill" style="margin-top:0;">${escHtml(w.hanja)}</span></div>` : ''}
           <button class="mini-btn jade" id="btnCardSpeak" type="button">🔊 발음 듣기</button>
 
           <div class="reveal-box ${s.revealed ? 'revealed' : ''}" id="revealBox">
@@ -613,7 +604,6 @@
                 ${w.koPron ? `<span class="reveal-kopron">[${escHtml(w.koPron)}]</span>` : ''}
               </div>
               <div class="reveal-ko">${escHtml(w.ko)}</div>
-              ${w.hanja ? `<div class="hanja-pill">${escHtml(w.hanja)}</div>` : ''}
             ` : `
               <div class="reveal-placeholder">👆 눌러서 병음 · 뜻 보기</div>
             `}
@@ -701,6 +691,7 @@
         item.choices = shuffle([w, ...pickDistractors(w, 3)]);
       }
       const longClass = w.hanzi.length >= 4 ? 'long' : '';
+      const isHskWord = typeof w.level === 'number';
       root.innerHTML = `
         ${topbarHtml}
         <div class="study-card">
@@ -709,9 +700,10 @@
             <span class="mode-pill quiz">뜻 고르기</span>
           </div>
           <div class="study-hanzi ${longClass}">${escHtml(w.hanzi)}</div>
-          <div style="display:flex; justify-content:center; gap:8px; margin-bottom:4px;">
+          <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-bottom:4px;">
             <button class="mini-btn jade" id="btnCardSpeak" type="button">🔊 발음 듣기</button>
             ${!s.answered ? `<button class="mini-btn" id="btnShowPinyin" type="button">${s.hintShown ? escHtml(w.pinyin) : '병음 보기'}</button>` : `<span class="mini-btn">${escHtml(w.pinyin)}</span>`}
+            ${!s.answered && isHskWord && w.hanja ? `<button class="mini-btn" id="btnShowHanja" type="button">${s.hanjaHintShown ? escHtml(w.hanja) : '한자 뜻음'}</button>` : ''}
           </div>
 
           <div class="choice-list" id="quizChoiceList">
@@ -760,6 +752,13 @@
       if (pyBtn) {
         pyBtn.onclick = () => {
           s.hintShown = true;
+          renderStudyStep();
+        };
+      }
+      const hjHintBtn = document.getElementById('btnShowHanja');
+      if (hjHintBtn) {
+        hjHintBtn.onclick = () => {
+          s.hanjaHintShown = true;
           renderStudyStep();
         };
       }
@@ -812,6 +811,7 @@
           s.index++;
           s.answered = false;
           s.hintShown = false;
+          s.hanjaHintShown = false;
           renderStudyStep();
         };
       }
@@ -2598,7 +2598,7 @@
     bindEvents();
 
     try {
-      const [l1, l2, l3, l4, shanghai, conj, grammar, cf, rad, p2, p3, legacy3] = await Promise.all([
+      const [l1, l2, l3, l4, shanghai, conj, grammar, cf, rad, p2, p3, legacy3, charDict] = await Promise.all([
         fetchJsonData('hsk30_1.json'),
         fetchJsonData('hsk30_2.json'),
         fetchJsonData('hsk30_3.json'),
@@ -2610,7 +2610,8 @@
         fetchJsonData('radical.json'),
         fetchJsonData('hsk2_sentences.json'),
         fetchJsonData('hsk3_sentences.json'),
-        fetchJsonData('hsk3.json').catch(() => [])
+        fetchJsonData('hsk3.json').catch(() => []),
+        fetchJsonData('char_dict.json').catch(() => ({}))
       ]);
 
       App.words = [...l1, ...l2, ...l3, ...l4];
@@ -2619,7 +2620,7 @@
         registerDict(w.hanzi, w.pinyin, w.ko, `${w.level}级`, w.hanja);
       });
 
-      // Supplement mini-dictionary with legacy HSK 3 & radicals for richer example word lookup
+      // Supplement mini-dictionary with legacy HSK 3, radicals, and full single-character fallback dictionary
       (legacy3 || []).forEach(w => {
         const ko = Array.isArray(w.meanings) ? w.meanings.map(m => m.ko).join(', ') : (w.meaning || '');
         registerDict(w.hanzi, w.pinyin, ko, '3급', w.hanja);
@@ -2627,6 +2628,11 @@
       (rad || []).forEach(r => {
         const ko = Array.isArray(r.meanings) ? r.meanings.map(m => m.ko).join(', ') : (r.meaning || '');
         registerDict(r.hanzi, r.pinyin, ko, '부수', r.hanja);
+      });
+      Object.entries(charDict || {}).forEach(([ch, entry]) => {
+        if (entry && entry.ko) {
+          registerDict(ch, entry.py || '', entry.ko, '한자', entry.hanja || '');
+        }
       });
 
       App.shanghai = shanghai || [];
