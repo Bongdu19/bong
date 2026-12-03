@@ -75,6 +75,7 @@
       theme: local.theme || remote.theme || 'auto',
       progress: { ...(remote.progress || {}) },
       shanghaiDone: { ...(remote.shanghaiDone || {}) },
+      coachScores: { ...(remote.coachScores || {}) },
       dailyHistory: { ...(remote.dailyHistory || {}) },
       lastDrive: local.lastDrive || remote.lastDrive || null
     };
@@ -100,6 +101,21 @@
       const rs = merged.shanghaiDone[id];
       if (!rs || (ls.updatedAt || 0) >= (rs.updatedAt || 0)) {
         merged.shanghaiDone[id] = ls;
+      }
+    }
+
+    // Merge coachScores (keep highest best score and latest timestamp)
+    const localCoach = local.coachScores || {};
+    for (const [id, lc] of Object.entries(localCoach)) {
+      const rc = merged.coachScores[id];
+      if (!rc) {
+        merged.coachScores[id] = { ...lc };
+      } else {
+        merged.coachScores[id] = {
+          best: Math.max(lc.best || 0, rc.best || 0),
+          count: Math.max(lc.count || 0, rc.count || 0),
+          updatedAt: Math.max(lc.updatedAt || 0, rc.updatedAt || 0)
+        };
       }
     }
 
@@ -210,6 +226,7 @@
       // Push back if local had data/offline changes not yet reflected in remote
       const hasData = Object.keys(merged.progress || {}).length > 0
         || Object.keys(merged.shanghaiDone || {}).length > 0
+        || Object.keys(merged.coachScores || {}).length > 0
         || Boolean(merged.lastDrive);
       if (hasData && JSON.stringify(merged) !== JSON.stringify(remoteState || null)) {
         await pushNow(merged, true);

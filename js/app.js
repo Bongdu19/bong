@@ -83,6 +83,7 @@
       today: { date: today, solvedIds: [], newIds: [], speakingIds: [] },
       progress: {},     // id -> { status: 'learning'|'known', stage: 0..5, weak: bool, nextReview: 'YYYY-MM-DD', updatedAt }
       shanghaiDone: {}, // sentenceId -> { done: true, updatedAt }
+      coachScores: {},  // sentenceId -> { best: 0..100, count, updatedAt }
       dailyHistory: {}, // 'YYYY-MM-DD' -> { solved, newWords, speaking }
       lastDrive: null   // { source, track, index, updatedAt }
     };
@@ -97,6 +98,7 @@
         today: { ...defaults.today, ...(parsed.today || {}) },
         progress: parsed.progress || {},
         shanghaiDone: parsed.shanghaiDone || {},
+        coachScores: parsed.coachScores || {},
         dailyHistory: parsed.dailyHistory || {},
         lastDrive: parsed.lastDrive || null
       };
@@ -179,6 +181,56 @@
       syncDailyHistoryFromToday(today);
     }
     saveState();
+  }
+
+  function recordCoachScore(sentenceId, score) {
+    if (!sentenceId || typeof score !== 'number') return;
+    if (!App.state.coachScores) App.state.coachScores = {};
+    const prev = App.state.coachScores[sentenceId] || { best: 0, count: 0, updatedAt: 0 };
+    App.state.coachScores[sentenceId] = {
+      best: Math.max(prev.best || 0, Math.round(score)),
+      count: (prev.count || 0) + 1,
+      updatedAt: Date.now()
+    };
+    const today = getTodayStr();
+    if (App.state.today.date !== today) {
+      App.state.today = { date: today, solvedIds: [], newIds: [], speakingIds: [] };
+    }
+    if (!App.state.today.speakingIds.includes(sentenceId)) {
+      App.state.today.speakingIds.push(sentenceId);
+    }
+    touchStreak(today);
+    syncDailyHistoryFromToday(today);
+    saveState();
+  }
+
+  function openSentenceCoach(item, opts = {}) {
+    if (!window.BongCoach || !item || !item.hanzi) return;
+    if (App.drive && App.drive.isPlaying) {
+      stopDriveAudio();
+    }
+    window.BongCoach.open({
+      id: item.id || '',
+      hanzi: item.hanzi,
+      pinyin: item.pinyin || '',
+      koPron: item.koPron || '',
+      korean: item.korean || item.ko || '',
+      maskInitial: Boolean(opts.maskInitial),
+      speakFn: (zh, rate) => speakText(zh, 'zh-CN', rate || 0.82),
+      onScored: (res) => {
+        if (item.id && typeof res.score === 'number') {
+          recordCoachScore(item.id, res.score);
+        }
+        if (typeof opts.onScored === 'function') opts.onScored(res);
+        renderHome();
+        if (App.activeTab === 'grammar' && App.grammarSub === 'shanghai') renderShanghaiTab();
+      },
+      onMarkDone: opts.onMarkDone || (item.id && String(item.id).startsWith('sh') ? () => {
+        toggleShanghaiMastered(item.id, true);
+        renderHome();
+        if (App.activeTab === 'grammar' && App.grammarSub === 'shanghai') renderShanghaiTab();
+      } : null)
+    });
   }
 
   function saveDriveResumePoint() {
@@ -358,13 +410,16 @@
     });
   }
 
-  function renderExampleCardHtml(exZh, exPinyin, exMeaning, highlightWord = '', blurKo = false) {
+  function renderExampleCardHtml(exZh, exPinyin, exMeaning, highlightWord = '', blurKo = false, allowCoach = false) {
     if (!exZh) return '';
     return `
       <div class="ex-card">
         <div class="ex-head">
           <span class="ex-label">예문 · 단어 터치 시 뜻 보기</span>
-          <button class="mini-btn jade btn-ex-speak" type="button" data-zh="${escHtml(exZh)}">🔊 예문 듣기</button>
+          <div style="display:flex; gap:5px; align-items:center;">
+            ${allowCoach ? `<button class="mini-btn coach btn-ex-coach" type="button" data-zh="${escHtml(exZh)}" data-py="${escHtml(exPinyin || '')}" data-ko="${escHtml(exMeaning || '')}">🎙️ 코칭</button>` : ''}
+            <button class="mini-btn jade btn-ex-speak" type="button" data-zh="${escHtml(exZh)}">🔊 예문 듣기</button>
+          </div>
         </div>
         <div class="ex-zh-line" data-sentence="${escHtml(exZh)}">${buildClickableSentenceHtml(exZh, highlightWord)}</div>
         ${exPinyin ? `<div class="ex-pinyin">${escHtml(exPinyin)}</div>` : ''}
@@ -379,6 +434,16 @@
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         speakText(btn.getAttribute('data-zh'), 'zh-CN', 0.82);
+      });
+    });
+    root.querySelectorAll('.btn-ex-coach').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openSentenceCoach({
+          hanzi: btn.getAttribute('data-zh'),
+          pinyin: btn.getAttribute('data-py') || '',
+          korean: btn.getAttribute('data-ko') || ''
+        });
       });
     });
     root.querySelectorAll('.ex-ko.blurred').forEach(el => {
@@ -1704,6 +1769,11 @@
       }
     }
 
+    const driveCoachBar = document.getElementById('driveCoachBar');
+    if (driveCoachBar) {
+      driveCoachBar.style.display = (d.isPhrase && item && item.hanzi) ? 'block' : 'none';
+    }
+
     if (d.isPlaying && !d.isPaused) {
       playBtn.textContent = '⏸ 일시정지';
       playBtn.classList.add('playing');
@@ -2007,11 +2077,13 @@
 
     box.innerHTML = list.map((s, idx) => {
       const isDone = !!(App.state.shanghaiDone && App.state.shanghaiDone[s.id] && App.state.shanghaiDone[s.id].done);
+      const coachBest = App.state.coachScores && App.state.coachScores[s.id] ? App.state.coachScores[s.id].best : 0;
       return `
       <div class="shanghai-card" data-sidx="${idx}">
         <div class="shanghai-card-top">
           <span class="grammar-tag">${escHtml(s.grammarTag || 'HSK 1~3 회화')}</span>
-          <div style="display:flex; gap:5px;">
+          <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+            <button class="mini-btn coach ${coachBest ? 'scored' : ''} btn-sh-coach" data-sidx="${idx}" type="button">${coachBest ? `🎙️ ${coachBest}점` : '🎙️ 코칭'}</button>
             <button class="mini-btn ${isDone ? 'jade' : ''} btn-sh-done" data-sid="${escHtml(s.id)}" type="button">${isDone ? '✓ 익힘' : '체크'}</button>
             <button class="mini-btn jade btn-sh-spk" data-zh="${escHtml(s.hanzi)}" data-rate="0.82" type="button">🔊</button>
             <button class="mini-btn btn-sh-spk" data-zh="${escHtml(s.hanzi)}" data-rate="0.58" type="button">🐢</button>
@@ -2043,6 +2115,15 @@
     }).join('');
 
     bindExampleTray(box);
+    box.querySelectorAll('.btn-sh-coach').forEach(b => {
+      b.onclick = (e) => {
+        e.stopPropagation();
+        const sItem = list[Number(b.dataset.sidx)];
+        if (sItem) {
+          openSentenceCoach(sItem, { maskInitial: App.shanghaiMaskMode });
+        }
+      };
+    });
     box.querySelectorAll('.btn-sh-done').forEach(b => {
       b.onclick = (e) => {
         e.stopPropagation();
@@ -2160,6 +2241,12 @@
           `}
         </div>
 
+        <div style="margin-top:12px;">
+          <button type="button" class="btn-coach-bar" id="btnShSpeakCoach">
+            🎙️ 말하고 AI 발음코칭 받기
+          </button>
+        </div>
+
         ${s.revealed && item.tip ? `
           <div class="tip-callout">
             <div class="tip-callout-title">🏙️ 상하이 현지 실전 팁</div>
@@ -2198,6 +2285,25 @@
     if (spkBtn) spkBtn.onclick = () => speakText(item.hanzi, 'zh-CN', 0.82);
     const slowBtn = document.getElementById('btnShCardSlow');
     if (slowBtn) slowBtn.onclick = () => speakText(item.hanzi, 'zh-CN', 0.58);
+    const coachBtn = document.getElementById('btnShSpeakCoach');
+    if (coachBtn) {
+      coachBtn.onclick = () => {
+        openSentenceCoach(item, {
+          maskInitial: !s.revealed,
+          onScored: () => {
+            s.revealed = true;
+            renderShanghaiSpeakStep();
+          },
+          onMarkDone: () => {
+            toggleShanghaiMastered(item.id, true);
+            s.masteredCount++;
+            s.index++;
+            s.revealed = false;
+            renderShanghaiSpeakStep();
+          }
+        });
+      };
+    }
 
     document.getElementById('btnShRetry').onclick = () => {
       vibrate(25);
@@ -2234,7 +2340,7 @@
           <span style="color:var(--text-muted); font-weight:800;">▾</span>
         </div>
         <div class="vocab-detail">
-          ${renderExampleCardHtml(c.exZh, c.exPinyin, c.exMeaning, '', false)}
+          ${renderExampleCardHtml(c.exZh, c.exPinyin, c.exMeaning, '', false, true)}
           ${c.tip ? `
             <div class="tip-callout">
               <div class="tip-callout-title">⚠️ 헷갈림 주의 · 핵심 포인트</div>
@@ -2294,7 +2400,7 @@
           <div class="grammar-desc" style="margin-top:12px; font-size:13.5px; color:var(--text-sub); line-height:1.55;">
             ${g.description}
           </div>
-          ${(g.examples || []).map(ex => renderExampleCardHtml(ex.zh, ex.pinyin, ex.ko, '', false)).join('')}
+          ${(g.examples || []).map(ex => renderExampleCardHtml(ex.zh, ex.pinyin, ex.ko, '', false, true)).join('')}
           ${parseGrammarTip(g.tip || g.topic)}
         </div>
       </div>
@@ -2786,6 +2892,16 @@
     document.getElementById('btnDriveStop').onclick = stopDriveAudio;
     document.getElementById('btnDrivePrev').onclick = () => jumpDriveTo(App.drive.index - 1);
     document.getElementById('btnDriveNext').onclick = () => jumpDriveTo(App.drive.index + 1);
+    const driveCoachBtn = document.getElementById('btnDriveCoach');
+    if (driveCoachBtn) {
+      driveCoachBtn.onclick = () => {
+        const d = App.drive;
+        const item = d.items[d.index];
+        if (d.isPhrase && item && item.hanzi) {
+          openSentenceCoach(item);
+        }
+      };
+    }
     document.getElementById('driveSpeedSlider').oninput = (e) => {
       document.getElementById('driveSpeedVal').textContent = e.target.value;
     };

@@ -1880,3 +1880,444 @@ button {
   25% { transform: translateX(-5px); }
   75% { transform: translateX(5px); }
 }
+
+/* ==========================================================================
+   AI Pronunciation Coach Modal (Sentences Only)
+   ========================================================================== */
+.btn-coach-bar {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--jade);
+  background: var(--jade-soft);
+  color: var(--jade);
+  font-size: 13.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.btn-coach-bar:active {
+  transform: scale(0.985);
+}
+
+.mini-btn.coach {
+  border-color: rgba(185, 58, 44, 0.35);
+  background: var(--seal-soft);
+  color: var(--seal);
+}
+
+.mini-btn.coach.scored {
+  border-color: var(--jade);
+  background: var(--jade-soft);
+  color: var(--jade);
+}
+
+.coach-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  background: rgba(15, 22, 18, 0.56);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+
+.coach-modal.open {
+  display: flex;
+  animation: fadeIn 0.16s ease;
+}
+
+@media (min-width: 560px) {
+  .coach-modal {
+    align-items: center;
+  }
+}
+
+.coach-sheet {
+  width: 100%;
+  max-width: 500px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 22px;
+  padding: 18px 18px 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  overscroll-behavior: contain;
+}
+
+.coach-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.coach-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.coach-badge {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.coach-model-tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--jade-soft);
+  color: var(--jade);
+}
+
+.coach-target-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 15px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.coach-target-ko {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-sub);
+  margin-bottom: 6px;
+}
+
+.coach-target-zh {
+  font-family: var(--font-zh);
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.38;
+}
+
+.coach-target-py {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--jade);
+  margin-top: 5px;
+}
+
+.coach-target-kopron {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.coach-target-audio {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.coach-masked-box {
+  padding: 10px 6px 4px;
+}
+
+.coach-mic-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 6px 8px;
+}
+
+.coach-mic-btn {
+  width: 100%;
+  min-height: 58px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--jade);
+  color: #ffffff;
+  font-size: 15.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-shadow: 0 8px 20px rgba(24, 96, 68, 0.25);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.coach-mic-btn:active {
+  transform: scale(0.98);
+}
+
+.coach-mic-btn.recording {
+  background: var(--seal);
+  box-shadow: 0 0 0 6px rgba(185, 58, 44, 0.22);
+  animation: coachPulse 1.2s ease-in-out infinite;
+}
+
+.coach-mic-icon {
+  font-size: 20px;
+}
+
+.coach-rec-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--seal);
+}
+
+.coach-rec-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--seal);
+  animation: coachBlink 1s infinite;
+}
+
+.coach-hint {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.45;
+}
+
+.coach-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 10px;
+}
+
+.coach-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3.5px solid var(--border-strong);
+  border-top-color: var(--jade);
+  animation: coachSpin 0.8s linear infinite;
+}
+
+.coach-loading-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.coach-error-box {
+  background: var(--seal-soft);
+  border: 1px solid rgba(185, 58, 44, 0.3);
+  color: var(--seal);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.coach-score-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  margin-bottom: 10px;
+}
+
+.coach-score-hero.good {
+  border-color: var(--jade);
+  background: var(--jade-soft);
+}
+
+.coach-score-hero.mid {
+  border-color: var(--amber-border);
+  background: var(--amber-soft);
+}
+
+.coach-score-hero.low {
+  border-color: rgba(185, 58, 44, 0.35);
+  background: var(--seal-soft);
+}
+
+.coach-score-circle {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2.5px solid currentColor;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+}
+
+.coach-score-hero.good .coach-score-circle { color: var(--jade); }
+.coach-score-hero.mid .coach-score-circle { color: var(--amber); }
+.coach-score-hero.low .coach-score-circle { color: var(--seal); }
+
+.coach-score-num {
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.coach-score-unit {
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.coach-score-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.coach-score-summary {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.coach-sub-scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.coach-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-sub);
+  border: 1px solid var(--border);
+}
+
+.coach-replay-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.coach-block {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.coach-block.good-note {
+  background: var(--jade-soft);
+  border-color: transparent;
+}
+
+.coach-block.focus-note {
+  background: var(--amber-soft);
+  border-color: var(--amber-border);
+}
+
+.coach-block-label {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--text-sub);
+  margin-bottom: 5px;
+}
+
+.coach-heard-text {
+  font-family: var(--font-zh);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.coach-fb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.coach-fb-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+
+.coach-fb-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+
+.coach-fb-word {
+  font-family: var(--font-zh);
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--seal);
+}
+
+.coach-fb-exp {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--jade);
+  background: var(--jade-soft);
+  padding: 1px 7px;
+  border-radius: 6px;
+}
+
+.coach-fb-issue {
+  font-size: 12.5px;
+  color: var(--text-sub);
+  line-height: 1.48;
+}
+
+.coach-tip-text {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.coach-footer-actions {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@keyframes coachPulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(185, 58, 44, 0.25); }
+  50% { box-shadow: 0 0 0 11px rgba(185, 58, 44, 0.08); }
+}
+
+@keyframes coachBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes coachSpin {
+  to { transform: rotate(360deg); }
+}
