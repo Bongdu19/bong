@@ -7,7 +7,7 @@
 (() => {
   'use strict';
 
-  const SUPABASE_FUNCTION_URL = 'https://flrffghrpawqplilshwk.supabase.co/functions/v1/bong-coach';
+  const SUPABASE_FUNCTION_URL = 'https://flrffghrpawqplilshwk.supabase.co/functions/v1/super-api';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_NMA7ivy_KhNrxpiqN1INXQ_V_rLC5r4';
   const MAX_RECORD_SEC = 20;
 
