@@ -1,0 +1,17 @@
+# 환경변수 및 시크릿 파일 (절대 커밋 금지)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets.json
+.dev.vars
+
+# 로컬 임시/개발 파일
+node_modules/
+.venv/
+__pycache__/
+scratch_*
+.DS_Store
+Thumbs.db
